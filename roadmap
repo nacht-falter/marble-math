@@ -58,7 +58,7 @@
 - [ ] Instruction animations for mode change modals
 
 ### Nice to Have
-- [ ] Add animations for marble placement (smooth drop-in instead of instant appearance)
+- [x] Add animations for marble placement (smooth drop-in instead of instant appearance)
 - [ ] Create settings menu (toggle sounds, animations, reset high scores)
 - [ ] Add tutorial/guided mode for new players with highlights and prompts
 

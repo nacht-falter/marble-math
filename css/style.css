@@ -2082,3 +2082,28 @@ button:hover {
   font-size: 3.5rem;
   color: var(--purple);
 }
+
+/* New marbles drop in and settle */
+.marble-drop {
+  animation: marbleDrop 0.28s cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+}
+
+@keyframes marbleDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-60%) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marble-drop {
+    animation: none;
+  }
+}

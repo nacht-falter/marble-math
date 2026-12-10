@@ -40,7 +40,8 @@ let miniGridPreciseCleanup = null;
 // Helper: Create a marble element and place it in a box
 function createAndPlaceMarble(box) {
   const newMarble = document.createElement("div");
-  newMarble.className = "marble";
+  newMarble.className = "marble marble-drop";
+  newMarble.addEventListener("animationend", () => newMarble.classList.remove("marble-drop"), { once: true });
 
   // Track marbles placed in challenge mode for level calculation
   // Multiply by current streak (minimum 1x)
