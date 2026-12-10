@@ -84,6 +84,80 @@
 
   /* Health shadow (dynamically updated based on lives) */
   --health-shadow-color: rgba(39, 174, 96, 0.15); /* Default: subtle green */
+
+  /* Surfaces: modals, tooltips, buttons, chips */
+  --surface: white;
+  --surface-translucent: rgba(255, 255, 255, 0.9);
+  --border-color: #d3e0ec;
+  --bg-light: #f3f7fb;
+  --target-gradient-end: #cfe5fa;
+  --tray-shadow: inset 0 1px 4px rgba(46, 92, 138, 0.1);
+  --hollow-shadow: inset 0 2px 4px rgba(46, 92, 138, 0.15);
+  --badge-text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+  --track-bg: rgba(0, 0, 0, 0.1);
+  --close-btn-color: #000;
+  --text-on-yellow: #2c3e50;
+  --purple-text: var(--purple);
+
+  color-scheme: light;
+}
+
+/* Dark mode: js/theme.js sets data-theme from the system setting or the toggle */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary-blue-lightest: #1e3550;
+
+  --bg-body: #0f1723;
+  --bg-container: #162030;
+  --bg-light-blue: #1f3a55;
+
+  --text-primary: #e2e8f0;
+  --text-secondary: #a8b5c7;
+  --text-dark: #f1f5f9;
+
+  --tooltip-shadow: rgba(0, 0, 0, 0.6);
+
+  --purple-lightest: #2a2140;
+  --purple-lighter: #4a3466;
+  --purple-dark: #e0ccff;
+
+  --yellow-lightest: #3a2f12;
+  --yellow-dark: #ffd666;
+  --yellow-darker: #f0c040;
+
+  --blue-text-dark: #d6e8fc;
+  --blue-text-medium: #9cc3ea;
+
+  --marble-count-bg: rgba(74, 144, 226, 0.2);
+  --purple-bg-light: rgba(155, 89, 182, 0.2);
+  --feedback-preview-bg: #3a2a4a;
+  --feedback-correct-bg: #1d4030;
+  --feedback-incorrect-bg: #4a2424;
+  --blue-progress-bg: rgba(156, 195, 234, 0.25);
+  --purple-progress-bg: rgba(224, 204, 255, 0.25);
+  --yellow-progress-bg: rgba(255, 214, 102, 0.25);
+
+  --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 12px rgba(0, 0, 0, 0.5);
+
+  --tray-top: #1d2a3c;
+  --tray-bottom: #19253a;
+  --hollow-light: #22324a;
+  --hollow-dark: #121c2b;
+  --hollow-border: #2c3f57;
+  --page-gradient: linear-gradient(160deg, #0f1a2b 0%, #1a1530 100%);
+
+  --surface: #1e293b;
+  --surface-translucent: rgba(30, 41, 59, 0.9);
+  --border-color: #334155;
+  --bg-light: #273449;
+  --target-gradient-end: #24466b;
+  --tray-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.4);
+  --hollow-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  --badge-text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+  --track-bg: rgba(255, 255, 255, 0.15);
+  --close-btn-color: #fff;
+  --purple-text: #c39bea;
 }
 
 * {
@@ -144,7 +218,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 15px;
-  background: linear-gradient(135deg, var(--primary-blue-lightest), #cfe5fa);
+  background: linear-gradient(135deg, var(--primary-blue-lightest), var(--target-gradient-end));
   padding: 8px 28px;
   margin: 15px 0 3px 0;
   border-radius: 999px;
@@ -180,7 +254,7 @@ body {
   padding: 5px;
   background: linear-gradient(to bottom, var(--tray-top), var(--tray-bottom));
   border-radius: 16px;
-  box-shadow: inset 0 1px 4px rgba(46, 92, 138, 0.1);
+  box-shadow: var(--tray-shadow);
   position: relative;
   user-select: none;
   -webkit-user-select: none;
@@ -337,7 +411,7 @@ body {
   border-radius: 10px;
   background-color: var(--hollow-dark);
   background-image: radial-gradient(circle at 50% 35%, var(--hollow-light), var(--hollow-dark));
-  box-shadow: inset 0 2px 4px rgba(46, 92, 138, 0.15);
+  box-shadow: var(--hollow-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -490,7 +564,7 @@ body {
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  background: white;
+  background: var(--surface);
   color: var(--blue-text-medium);
   border: 2px solid var(--hollow-border);
   border-radius: 999px;
@@ -507,13 +581,13 @@ body {
   transform: translateY(1px);
 }
 
-/* Icon-only sound toggle: round, with a drawn speaker icon (js/main.js) */
-.controls .sound-btn {
+/* Icon-only toggles (sound, theme): round, with drawn icons (js/main.js, js/theme.js) */
+.controls .icon-btn {
   width: 44px;
   padding: 0;
 }
 
-.controls .sound-btn svg {
+.controls .icon-btn svg {
   display: block;
 }
 
@@ -554,7 +628,7 @@ body {
   font-size: 2.5rem;
   font-weight: 300;
   line-height: 1;
-  color: #000 !important;
+  color: var(--close-btn-color) !important;
   opacity: 0.3;
   cursor: pointer;
   padding: 0;
@@ -580,7 +654,7 @@ body {
 .modal-close-btn:hover {
   opacity: 0.6;
   background: none !important;
-  color: #000 !important;
+  color: var(--close-btn-color) !important;
   box-shadow: none !important;
   transform: none !important;
 }
@@ -887,14 +961,14 @@ button:hover {
 
 .tooltip-body {
   padding: 8px 12px;
-  background-color: var(--text-light);
+  background-color: var(--surface);
 }
 
 .tooltip-progress-container {
   width: 100%;
   height: 6px;
   border-radius: 3px;
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: var(--track-bg);
   margin: 6px 0 4px 0;
   overflow: hidden;
 }
@@ -945,7 +1019,7 @@ button:hover {
 }
 
 .marble-count .tooltip-body {
-  color: var(--primary-blue-dark);
+  color: var(--blue-text-medium);
 }
 
 .marble-count .tooltip-progress-fill {
@@ -959,7 +1033,7 @@ button:hover {
 /* Streak tooltip - yellow theme (inverted) */
 .streak-counter .tooltip-header {
   background-color: var(--yellow);
-  color: var(--text-dark);
+  color: var(--text-on-yellow);
 }
 
 .streak-counter .tooltip-body {
@@ -1041,7 +1115,7 @@ button:hover {
 
 .level-display .stats-badge-number {
   color: var(--purple-dark);
-  text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+  text-shadow: var(--badge-text-shadow);
 }
 
 .level-display .stats-badge-secondary {
@@ -1065,7 +1139,7 @@ button:hover {
 
 .marble-count .stats-badge-number {
   color: var(--blue-text-dark);
-  text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+  text-shadow: var(--badge-text-shadow);
 }
 
 .marble-count .stats-badge-secondary {
@@ -1136,7 +1210,7 @@ button:hover {
   display: flex;
   align-items: center;
   padding: 8px;
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: var(--surface-translucent);
   border-radius: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
@@ -1173,7 +1247,7 @@ button:hover {
   gap: 6px;
   align-items: center;
   padding: 8px;
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: var(--surface-translucent);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   border-radius: 20px;
   transition: opacity 0.3s ease;
@@ -1335,7 +1409,7 @@ button:hover {
 }
 
 .modal-content {
-  background-color: white;
+  background-color: var(--surface);
   padding: 30px;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
@@ -1348,7 +1422,7 @@ button:hover {
 }
 
 .modal-content h2 {
-  color: var(--purple);
+  color: var(--purple-text);
   margin-bottom: 20px;
   font-size: 28px;
 }
@@ -1429,7 +1503,7 @@ button:hover {
 .modal-secondary-btn {
   padding: 12px 30px;
   font-size: 16px;
-  background: white;
+  background: var(--surface);
   color: var(--text-primary);
   border: 2px solid var(--border-color);
   border-radius: 8px;
@@ -1479,7 +1553,7 @@ button:hover {
   position: relative;
   z-index: 1;
   /* A soft card in the board's style, tinted purple for the bonus round */
-  background: linear-gradient(160deg, #ffffff 0%, var(--purple-lightest) 100%);
+  background: linear-gradient(160deg, var(--surface) 0%, var(--purple-lightest) 100%);
   padding: 30px;
   border-radius: 24px;
   border: 2px solid var(--purple-lighter);
@@ -1574,7 +1648,7 @@ button:hover {
   /* The same tray as the main board */
   background: linear-gradient(to bottom, var(--tray-top), var(--tray-bottom));
   border-radius: 16px;
-  box-shadow: inset 0 1px 4px rgba(46, 92, 138, 0.1);
+  box-shadow: var(--tray-shadow);
   user-select: none;
 }
 
@@ -1788,7 +1862,7 @@ button:hover {
   font-size: 64px;
   font-weight: 800;
   line-height: 1;
-  color: var(--purple);
+  color: var(--purple-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1854,7 +1928,7 @@ button:hover {
 }
 
 .game-over-best.is-close {
-  color: var(--purple);
+  color: var(--purple-text);
   font-weight: 700;
 }
 
@@ -1938,4 +2012,18 @@ button:hover {
   .marble-drop {
     animation: none;
   }
+}
+
+/* Dark mode badges: placed last so they override the badge colours above.
+   They keep their colour but get deeper ends so the light numbers stay readable. */
+[data-theme="dark"] .level-display {
+  background: linear-gradient(135deg, var(--purple-lighter), #6b3d8f);
+}
+
+[data-theme="dark"] .marble-count {
+  background: linear-gradient(135deg, var(--primary-blue-lightest), #2f5f96);
+}
+
+[data-theme="dark"] .streak-counter {
+  background: linear-gradient(135deg, var(--yellow-lightest), #6b5210);
 }
