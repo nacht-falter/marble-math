@@ -71,6 +71,14 @@
   --shadow-hundred: 0 4px 8px rgba(0, 0, 0, 0.2);
   --shadow-thousand: 0 4px 8px rgba(0, 0, 0, 0.3);
   --shadow-marble: 2px 2px 4px rgba(0, 0, 0, 0.3);
+
+  /* Board: a soft tray with sunken hollows for the marbles */
+  --tray-top: #f7fafd;
+  --tray-bottom: #e9f1f8;
+  --hollow-light: #f3f7fb;
+  --hollow-dark: #e1eaf3;
+  --hollow-border: #d3e0ec;
+  --page-gradient: linear-gradient(160deg, #e8f3ff 0%, #f1ecfa 100%);
   --text-shadow-marble: 1px 1px 2px rgba(0, 0, 0, 0.5);
   --text-shadow-box: 2px 2px 4px rgba(0, 0, 0, 0.5);
 
@@ -94,7 +102,7 @@ html, body {
 
 body {
   font-family: Arial, sans-serif;
-  background-color: var(--bg-body);
+  background: var(--bg-body) var(--page-gradient) fixed;
   display: flex;
   flex-direction: column;
 }
@@ -136,24 +144,25 @@ body {
   align-items: center;
   justify-content: center;
   gap: 15px;
-  background-color: var(--marble-count-bg);
-  padding: 10px 20px;
+  background: linear-gradient(135deg, var(--primary-blue-lightest), #cfe5fa);
+  padding: 8px 28px;
   margin: 15px 0 3px 0;
-  border-radius: 5px;
+  border-radius: 999px;
   border: 2px solid var(--primary-blue-light);
+  box-shadow: 0 3px 8px var(--blue-shadow);
   box-sizing: border-box;
 }
 
 .target-plus {
   font-size: 6vw;
   font-weight: bold;
-  color: var(--primary-blue-light);
+  color: var(--blue-text-medium);
 }
 
 .target-number {
   font-size: 6vw;
   font-weight: bold;
-  color: var(--primary-blue-light);
+  color: var(--blue-text-dark);
 }
 
 .target-number-display .marble-icon {
@@ -169,8 +178,9 @@ body {
   justify-content: flex-end;
   gap: 5px;
   padding: 5px;
-  background-color: var(--bg-grid);
-  border-radius: 8px;
+  background: linear-gradient(to bottom, var(--tray-top), var(--tray-bottom));
+  border-radius: 16px;
+  box-shadow: inset 0 1px 4px rgba(46, 92, 138, 0.1);
   position: relative;
   user-select: none;
   -webkit-user-select: none;
@@ -195,7 +205,7 @@ body {
   left: 0;
   right: 0;
   height: 50px;
-  background: linear-gradient(to bottom, var(--bg-grid), transparent);
+  background: linear-gradient(to bottom, var(--tray-top), transparent);
   pointer-events: none;
   z-index: 1;
   border-radius: 8px 8px 0 0;
@@ -323,16 +333,19 @@ body {
 .box {
   width: 9vw;
   height: 9vw;
-  border: 2px solid var(--text-primary);
-  border-radius: 5px;
-  background-color: var(--bg-container);
+  border: 2px solid var(--hollow-border);
+  border-radius: 10px;
+  background-color: var(--hollow-dark);
+  background-image: radial-gradient(circle at 50% 35%, var(--hollow-light), var(--hollow-dark));
+  box-shadow: inset 0 2px 4px rgba(46, 92, 138, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   transition:
     background-color 0.2s,
-    border-color 0.2s;
+    border-color 0.2s,
+    box-shadow 0.2s;
   user-select: none;
   -webkit-user-select: none;
   -moz-user-select: none;
@@ -345,8 +358,8 @@ body {
   right: 4px;
   font-size: 2vw;
   font-weight: 600;
-  color: var(--text-primary);
-  opacity: 0.35;
+  color: var(--blue-text-medium);
+  opacity: 0.4;
   pointer-events: none;
   user-select: none;
 }
@@ -362,6 +375,7 @@ body {
 }
 
 .box.target-box {
+  background-image: none;
   background-color: var(--bg-light-blue);
   border-color: var(--primary-blue-light);
   border-width: 3px;
@@ -370,18 +384,21 @@ body {
 }
 
 .box.feedback-preview {
+  background-image: none;
   background-color: var(--feedback-preview-bg);
   border-color: var(--purple);
   border-width: 3px;
 }
 
 .box.feedback-correct {
+  background-image: none;
   background-color: var(--feedback-correct-bg);
   border-color: var(--accent-green);
   border-width: 3px;
 }
 
 .box.feedback-incorrect {
+  background-image: none;
   background-color: var(--feedback-incorrect-bg);
   border-color: var(--accent-red);
   border-width: 3px;
@@ -459,25 +476,45 @@ body {
   display: flex;
   gap: 15px;
   justify-content: center;
+  margin-top: 14px;
   margin-bottom: 18px;
 }
 
 .controls button {
   height: 44px;
-  padding: 0 16px;
+  padding: 0 18px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 14px;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
+  background: white;
+  color: var(--blue-text-medium);
+  border: 2px solid var(--hollow-border);
+  border-radius: 999px;
+  box-shadow: 0 2px 4px rgba(46, 92, 138, 0.08);
+  transition: border-color 0.2s, background-color 0.2s, transform 0.1s;
 }
 
-/* Icon-only sound toggle: square, emoji a bit larger */
+.controls button:hover {
+  background: var(--primary-blue-lightest);
+  border-color: var(--primary-blue-light);
+}
+
+.controls button:active {
+  transform: translateY(1px);
+}
+
+/* Icon-only sound toggle: round, with a drawn speaker icon (js/main.js) */
 .controls .sound-btn {
   width: 44px;
   padding: 0;
-  font-size: 20px;
+}
+
+.controls .sound-btn svg {
+  display: block;
 }
 
 /* Instructions modal - specific overrides */

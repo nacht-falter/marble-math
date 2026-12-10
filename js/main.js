@@ -396,9 +396,16 @@ document.addEventListener("DOMContentLoaded", () => {
   // Setup sound toggle
   const soundBtn = document.getElementById("sound-btn");
   if (soundBtn) {
+    // Drawn speaker icon in the button's text colour (emoji speakers render
+    // as grey system glyphs that clash with the other icons)
+    const speaker = '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/>';
+    const waves = '<path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>';
+    const cross = '<path d="M16 9.5l5 5M21 9.5l-5 5"/>';
+    const icon = (inner) =>
+      `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${speaker}${inner}</svg>`;
     const updateSoundBtn = () => {
       const on = sound.isEnabled();
-      soundBtn.textContent = on ? "🔊" : "🔇";
+      soundBtn.innerHTML = icon(on ? waves : cross);
       soundBtn.setAttribute("aria-pressed", String(on));
     };
     updateSoundBtn();
