@@ -5,6 +5,11 @@ import {
 } from "./main.js";
 
 import {
+  updateHighScores,
+  getHighScores
+} from "./highscores.js";
+
+import {
   addRow,
   collapseToHundred,
   collapseToThousand,
@@ -2338,11 +2343,32 @@ function showGameOver() {
   const modal = document.getElementById("game-over-modal");
   if (!modal) return;
 
-  // Update stats
+  // Update high scores
+  const { highScores, newRecord } = updateHighScores({
+    score: gameState.score,
+    level: gameState.level,
+    marbles: gameState.totalMarbles,
+    miniGames: gameState.miniGamesUnlocked
+  });
+
+  // Update current game stats
   document.getElementById("final-level").textContent = gameState.level;
   document.getElementById("final-score").textContent = gameState.score;
   document.getElementById("final-marbles").textContent = gameState.totalMarbles;
   document.getElementById("final-minigames").textContent = gameState.miniGamesUnlocked;
+
+  // Update high score displays
+  const bestScoreEl = document.getElementById("best-score");
+  const highestLevelEl = document.getElementById("highest-level");
+  const newRecordEl = document.getElementById("new-record-badge");
+
+  if (bestScoreEl) bestScoreEl.textContent = highScores.bestScore;
+  if (highestLevelEl) highestLevelEl.textContent = highScores.highestLevel;
+
+  // Show "New Record!" badge if applicable
+  if (newRecordEl) {
+    newRecordEl.style.display = newRecord ? "block" : "none";
+  }
 
   // Show modal
   modal.style.display = "flex";

@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Marble Math - Main Menu</title>
     <link rel="stylesheet" href="css/style.css" />
+    <meta name="description" content="A math game for children: place marbles in a grid to learn place value and carrying." />
+    <meta property="og:title" content="Marble Math" />
+    <meta property="og:description" content="A math game for children: place marbles in a grid to learn place value and carrying." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://marble-math.johannesbernet.com/" />
   </head>
   <body>
     <div class="game-container">
@@ -22,6 +27,16 @@
           <div class="main-menu-buttons">
             <a href="game.html" class="main-menu-primary-btn">Start Game</a>
             <button class="main-menu-secondary-btn" id="menu-instructions-btn">How to Play</button>
+          </div>
+          <div class="menu-high-scores" id="menu-high-scores" style="display: none;">
+            <div class="menu-high-score-item">
+              <span class="menu-high-score-label">Best Score</span>
+              <span class="menu-high-score-value" id="menu-best-score">0</span>
+            </div>
+            <div class="menu-high-score-item">
+              <span class="menu-high-score-label">Highest Level</span>
+              <span class="menu-high-score-value" id="menu-highest-level">1</span>
+            </div>
           </div>
         </div>
       </div>
@@ -59,7 +74,24 @@
       </div>
     </div>
 
-    <script>
+    <script type="module">
+      import { getHighScores } from './js/highscores.js';
+
+      document.addEventListener('DOMContentLoaded', () => {
+        // Load and display high scores
+        const highScores = getHighScores();
+        const menuHighScores = document.getElementById('menu-high-scores');
+        const menuBestScore = document.getElementById('menu-best-score');
+        const menuHighestLevel = document.getElementById('menu-highest-level');
+
+        // Only show high scores if player has played before
+        if (highScores.totalGamesPlayed > 0) {
+          menuHighScores.style.display = 'flex';
+          if (menuBestScore) menuBestScore.textContent = highScores.bestScore;
+          if (menuHighestLevel) menuHighestLevel.textContent = highScores.highestLevel;
+        }
+      });
+
       // Setup instructions modal
       const instructionsBtn = document.getElementById("menu-instructions-btn");
       const instructionsModal = document.getElementById("instructions-modal");

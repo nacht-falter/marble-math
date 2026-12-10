@@ -46,3 +46,22 @@
 - [x] Marble count is not being reset on reset game
 - [x] Instructions are not fully visible on mobile.
 - [x] target-box class is not being updated after minigame
+- [ ] Instructions modal not scrollable on small screens
+
+## Future Enhancements
+
+### High Priority
+- [ ] Add sound effects (marble placement, collapses, correct/incorrect answers, level-ups)
+- [x] Add high score tracking using localStorage
+- [ ] Add visual feedback effects (floating point numbers, sparkle effects, glow effects for achievements)
+- [x] Add social links for result sharing
+- [ ] Instruction animations for mode change modals
+
+### Nice to Have
+- [ ] Add animations for marble placement (smooth drop-in instead of instant appearance)
+- [ ] Create settings menu (toggle sounds, animations, reset high scores)
+- [ ] Add tutorial/guided mode for new players with highlights and prompts
+
+### Polish
+- [ ] Add particle effects for collapse animations
+- [ ] Add stats tracking (total marbles placed, total mini-games completed, accuracy percentage, etc.)

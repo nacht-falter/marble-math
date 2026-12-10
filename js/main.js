@@ -482,6 +482,34 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Share score via the system share sheet, falling back to the clipboard
+  const shareScoreBtn = document.getElementById("share-score-btn");
+  if (shareScoreBtn) {
+    shareScoreBtn.addEventListener("click", async () => {
+      const text = `I just scored ${gameState.score} points and reached level ${gameState.level} in Marble Math!`;
+      const url = window.location.href.replace(/game\.html.*/, "");
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Marble Math", text, url });
+        } catch (e) {
+          // User closed the share sheet; nothing to do
+        }
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        shareScoreBtn.textContent = "Copied!";
+      } catch (e) {
+        shareScoreBtn.textContent = "Could not copy";
+      }
+      setTimeout(() => {
+        shareScoreBtn.textContent = "Share";
+      }, 2000);
+    });
+  }
+
 });
 
 export {

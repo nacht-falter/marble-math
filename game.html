@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Marble Math</title>
     <link rel="stylesheet" href="css/style.css" />
+    <meta name="description" content="A math game for children: place marbles in a grid to learn place value and carrying." />
+    <meta property="og:title" content="Marble Math" />
+    <meta property="og:description" content="A math game for children: place marbles in a grid to learn place value and carrying." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://marble-math.johannesbernet.com/" />
   </head>
   <body>
     <div class="game-container">
@@ -158,6 +163,9 @@
         <div class="modal-background"></div>
         <div class="modal-content game-over-content">
           <h2>Game Over!</h2>
+          <div id="new-record-badge" class="new-record-badge" style="display: none;">
+            🏆 New Record!
+          </div>
           <div class="game-over-stats">
             <div class="stat-item">
               <span class="stat-label">Final Level</span>
@@ -176,8 +184,22 @@
               <span class="stat-value" id="final-minigames">0</span>
             </div>
           </div>
+          <div class="high-scores-section">
+            <h3>Personal Best</h3>
+            <div class="high-score-grid">
+              <div class="high-score-item">
+                <span class="high-score-label">Best Score</span>
+                <span class="high-score-value" id="best-score">0</span>
+              </div>
+              <div class="high-score-item">
+                <span class="high-score-label">Highest Level</span>
+                <span class="high-score-value" id="highest-level">1</span>
+              </div>
+            </div>
+          </div>
           <div class="modal-buttons">
             <button class="modal-primary-btn" id="play-again-btn">Play Again</button>
+            <button class="modal-secondary-btn" id="share-score-btn">Share</button>
           </div>
         </div>
       </div>
@@ -195,6 +217,7 @@
           </div>
         </div>
       </div>
+
 
     </div>
 

@@ -829,6 +829,40 @@ body {
   border-color: rgba(255, 255, 255, 0.8);
 }
 
+.menu-high-scores {
+  margin-top: 40px;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.menu-high-score-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-high-score-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.menu-high-score-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
 /* Responsive adjustments for main menu */
 @media (max-width: 480px) {
   .main-menu-title {
@@ -1514,7 +1548,6 @@ button:hover {
   transform: scale(0.9);
 }
 
-
 /* Fire flicker animation */
 @keyframes fireFlicker {
   0%, 100% {
@@ -1738,8 +1771,35 @@ button:hover {
 /* Game Over Modal Styles */
 .game-over-content {
   max-width: 600px;
-  max-height: 90vh;
+  max-height: 95vh;
   overflow-y: auto;
+}
+
+.new-record-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 8px rgba(243, 156, 18, 0.4);
+  animation: bounceIn 0.6s ease-out;
+}
+
+@keyframes bounceIn {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .game-over-stats {
@@ -1750,6 +1810,49 @@ button:hover {
   padding: 20px;
   background-color: var(--bg-body);
   border-radius: 10px;
+}
+
+.high-scores-section {
+  margin: 20px 0;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.1) 0%, rgba(142, 68, 173, 0.1) 100%);
+  border-radius: 10px;
+  border: 2px solid rgba(155, 89, 182, 0.2);
+}
+
+.high-scores-section h3 {
+  color: var(--purple);
+  margin: 0 0 15px 0;
+  font-size: 18px;
+}
+
+.high-score-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.high-score-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.high-score-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.high-score-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--purple);
 }
 
 .stat-item {
@@ -2035,6 +2138,7 @@ button:hover {
     width: 95vw;
     padding: 20px;
     max-height: 85vh;
+    overflow-y: auto;
   }
 
   .instructions-modal-content h2 {
@@ -2059,6 +2163,35 @@ button:hover {
     width: 36px;
     height: 36px;
   }
+
+  /* High Scores - Mobile */
+  .high-score-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .high-score-item {
+    padding: 10px;
+  }
+
+  .high-score-value {
+    font-size: 20px;
+  }
+
+  /* Menu High Scores - Mobile */
+  .menu-high-scores {
+    gap: 10px;
+    padding: 15px;
+    margin-top: 30px;
+  }
+
+  .menu-high-score-value {
+    font-size: 22px;
+  }
+
+  .menu-high-score-label {
+    font-size: 11px;
+  }
 }
 
 /* Tablets */
@@ -2081,6 +2214,16 @@ button:hover {
     width: 40px;
     height: 40px;
   }
+
+  /* Menu High Scores - Tablet */
+  .menu-high-scores {
+    gap: 25px;
+    padding: 25px;
+  }
+
+  .menu-high-score-value {
+    font-size: 32px;
+  }
 }
 
 /* Desktop */
@@ -2099,5 +2242,31 @@ button:hover {
     font-size: 2.5rem;
     width: 40px;
     height: 40px;
+  }
+}
+
+/* Very small screens (iPhone SE, older phones) */
+@media (max-width: 360px) {
+
+  /* High Scores - Very Small */
+  .menu-high-score-value {
+    font-size: 20px;
+  }
+
+  .menu-high-score-label {
+    font-size: 10px;
+  }
+
+  /* Game Over - Very Small */
+  .game-over-content {
+    padding: 20px 15px;
+  }
+
+  .high-scores-section {
+    padding: 15px;
+  }
+
+  .high-score-grid {
+    gap: 8px;
   }
 }
