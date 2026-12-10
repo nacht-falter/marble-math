@@ -75,16 +75,28 @@ const sound = {
     tone(1318.51, { delay: 0.05, duration: 0.4, type: "triangle", volume: 0.3 });
   },
 
-  // Ten rows collapse into a hundred
+  // Ten rows collapse into a hundred: run up, held chord, sparkle on top
   hundred() {
-    arpeggio([523.25, 659.25, 783.99, 1046.5], { step: 0.07, duration: 0.4 });
+    arpeggio([523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98], { step: 0.07, duration: 0.35, volume: 0.4 });
+    [523.25, 659.25, 783.99, 1046.5].forEach((f) =>
+      tone(f, { delay: 0.42, duration: 1.2, type: "triangle", volume: 0.22 }),
+    );
+    [2093.0, 2637.02, 3135.96].forEach((f, i) =>
+      tone(f, { delay: 0.45 + i * 0.06, duration: 0.25, volume: 0.12 }),
+    );
   },
 
-  // Ten hundreds collapse into a thousand
+  // Ten hundreds collapse into a thousand: a longer fanfare, two chords
   thousand() {
-    arpeggio([523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98], { step: 0.08, duration: 0.5 });
-    [523.25, 659.25, 783.99].forEach((f) =>
-      tone(f, { delay: 0.5, duration: 1.0, type: "triangle", volume: 0.2 }),
+    arpeggio([392.0, 523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0], { step: 0.07, duration: 0.4, volume: 0.4 });
+    [392.0, 523.25, 659.25, 783.99].forEach((f) =>
+      tone(f, { delay: 0.6, duration: 0.5, type: "triangle", volume: 0.22 }),
+    );
+    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f) =>
+      tone(f, { delay: 1.0, duration: 1.8, type: "triangle", volume: 0.22 }),
+    );
+    [2093.0, 2637.02, 3135.96, 4186.01].forEach((f, i) =>
+      tone(f, { delay: 1.05 + i * 0.06, duration: 0.3, volume: 0.12 }),
     );
   },
 
