@@ -1741,42 +1741,130 @@ function updateModeUI() {
   }
 }
 
+// Friendly headline for the level reached
+function gameOverTitle(level) {
+  if (level >= 6) return "Great game!";
+  if (level >= 3) return "Well played!";
+  return "Good try!";
+}
+
+// Count a number up from 0; with `ticks`, play a soft tick as it climbs.
+// Returns a cancel function.
+function countUp(element, target, { ticks = false, onDone = null } = {}) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || target <= 0) {
+    element.textContent = target;
+    if (onDone) onDone();
+    return () => {};
+  }
+
+  let cancelled = false;
+  const duration = Math.min(1600, 600 + target * 2);
+  const start = performance.now();
+  let lastTick = 0;
+
+  const step = (now) => {
+    if (cancelled) return;
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    element.textContent = Math.round(target * eased);
+    if (ticks && t < 1 && now - lastTick > 90) {
+      sound.tick();
+      lastTick = now;
+    }
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else if (onDone) {
+      onDone();
+    }
+  };
+  requestAnimationFrame(step);
+  return () => {
+    cancelled = true;
+  };
+}
+
+let cancelGameOverCountUp = () => {};
+
 // Show game over modal
 function showGameOver() {
   const modal = document.getElementById("game-over-modal");
   if (!modal) return;
 
-  sound.gameOver();
+  const score = gameState.score;
+  const level = gameState.level;
 
-  // Update high scores
+  // Compare against the best from before this game, then record this game
+  const previous = getHighScores();
+  const isFirstGame = previous.totalGamesPlayed === 0;
   const { highScores, newRecord } = updateHighScores({
-    score: gameState.score,
-    level: gameState.level,
+    score,
+    level,
     marbles: gameState.totalMarbles,
     miniGames: gameState.miniGamesUnlocked
   });
 
-  // Update current game stats
-  document.getElementById("final-level").textContent = gameState.level;
-  document.getElementById("final-score").textContent = gameState.score;
+  // Headline
+  const titleEl = document.getElementById("game-over-title");
+  titleEl.textContent = newRecord ? "🏆 New record!" : gameOverTitle(level);
+  titleEl.classList.toggle("is-record", newRecord);
+
+  // Stats
+  document.getElementById("final-level").textContent = level;
   document.getElementById("final-marbles").textContent = gameState.totalMarbles;
   document.getElementById("final-minigames").textContent = gameState.miniGamesUnlocked;
 
-  // Update high score displays
-  const bestScoreEl = document.getElementById("best-score");
-  const highestLevelEl = document.getElementById("highest-level");
-  const newRecordEl = document.getElementById("new-record-badge");
-
-  if (bestScoreEl) bestScoreEl.textContent = highScores.bestScore;
-  if (highestLevelEl) highestLevelEl.textContent = highScores.highestLevel;
-
-  // Show "New Record!" badge if applicable
-  if (newRecordEl) {
-    newRecordEl.style.display = newRecord ? "block" : "none";
+  // One line comparing with the personal best
+  const bestEl = document.getElementById("game-over-best");
+  let bestText;
+  let isClose = false;
+  if (newRecord) {
+    bestText = score > previous.bestScore
+      ? `Your previous best was ${previous.bestScore} points.`
+      : "You reached your highest level yet!";
+  } else if (isFirstGame) {
+    bestText = "Your first game! Can you beat it next time?";
+  } else {
+    const gap = highScores.bestScore - score;
+    if (gap === 0) {
+      bestText = "You matched your best score!";
+      isClose = true;
+    } else if (gap <= Math.max(20, highScores.bestScore * 0.2)) {
+      bestText = `So close! Only ${gap} points to beat your best.`;
+      isClose = true;
+    } else {
+      bestText = `Your best: ${highScores.bestScore} points (level ${highScores.highestLevel}).`;
+    }
   }
+  bestEl.textContent = bestText;
+  bestEl.classList.toggle("is-close", isClose);
 
-  // Show modal
+  // Show modal; the score counts up once the title has popped in
+  const scoreEl = document.getElementById("final-score");
+  scoreEl.textContent = "0";
   modal.style.display = "flex";
+
+  if (!newRecord) sound.gameOver();
+
+  cancelGameOverCountUp();
+  let cancelled = false;
+  let cancelCount = () => {};
+  const timer = setTimeout(() => {
+    cancelCount = countUp(scoreEl, score, {
+      ticks: newRecord,
+      onDone: () => {
+        if (!newRecord || modal.style.display === "none") return;
+        sound.record();
+        effects.record(titleEl);
+      },
+    });
+  }, 300);
+  cancelGameOverCountUp = () => {
+    if (cancelled) return;
+    cancelled = true;
+    clearTimeout(timer);
+    cancelCount();
+  };
 }
 
 export {

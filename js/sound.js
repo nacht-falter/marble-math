@@ -128,6 +128,19 @@ const sound = {
     );
   },
 
+  // New personal record: bright fanfare ending on a held chord
+  record() {
+    arpeggio([783.99, 1046.5, 1318.51, 1567.98], { step: 0.1, duration: 0.3, volume: 0.35 });
+    [1046.5, 1318.51, 1567.98, 2093.0].forEach((f) =>
+      tone(f, { delay: 0.45, duration: 1.3, type: "triangle", volume: 0.2 }),
+    );
+  },
+
+  // One soft tick while the final score counts up
+  tick() {
+    tone(1567.98, { duration: 0.04, volume: 0.12 });
+  },
+
   isEnabled() {
     return enabled;
   },

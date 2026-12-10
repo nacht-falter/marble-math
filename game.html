@@ -130,41 +130,30 @@
       <div id="game-over-modal" class="modal" style="display: none">
         <div class="modal-background"></div>
         <div class="modal-content game-over-content">
-          <h2>Game Over!</h2>
-          <div id="new-record-badge" class="new-record-badge" style="display: none;">
-            🏆 New Record!
+          <p class="game-over-kicker">Game over</p>
+          <h2 class="game-over-title" id="game-over-title">Well played!</h2>
+          <div class="game-over-score">
+            <span class="game-over-score-value" id="final-score">0</span>
+            <span class="game-over-score-label">points</span>
           </div>
           <div class="game-over-stats">
-            <div class="stat-item">
-              <span class="stat-label">Final Level</span>
-              <span class="stat-value" id="final-level">1</span>
+            <div class="game-over-stat">
+              <span class="game-over-stat-icon">⭐</span>
+              <span class="game-over-stat-value" id="final-level">1</span>
+              <span class="game-over-stat-label">Level</span>
             </div>
-            <div class="stat-item">
-              <span class="stat-label">Total Score</span>
-              <span class="stat-value" id="final-score">0</span>
+            <div class="game-over-stat">
+              <span class="game-over-stat-icon">🔵</span>
+              <span class="game-over-stat-value" id="final-marbles">0</span>
+              <span class="game-over-stat-label">Marbles</span>
             </div>
-            <div class="stat-item">
-              <span class="stat-label">Marbles Placed</span>
-              <span class="stat-value" id="final-marbles">0</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Mini-Games Completed</span>
-              <span class="stat-value" id="final-minigames">0</span>
-            </div>
-          </div>
-          <div class="high-scores-section">
-            <h3>Personal Best</h3>
-            <div class="high-score-grid">
-              <div class="high-score-item">
-                <span class="high-score-label">Best Score</span>
-                <span class="high-score-value" id="best-score">0</span>
-              </div>
-              <div class="high-score-item">
-                <span class="high-score-label">Highest Level</span>
-                <span class="high-score-value" id="highest-level">1</span>
-              </div>
+            <div class="game-over-stat">
+              <span class="game-over-stat-icon">🔥</span>
+              <span class="game-over-stat-value" id="final-minigames">0</span>
+              <span class="game-over-stat-label">Mini-games</span>
             </div>
           </div>
+          <p class="game-over-best" id="game-over-best"></p>
           <div class="modal-buttons">
             <button class="modal-primary-btn" id="play-again-btn">Play Again</button>
             <button class="modal-secondary-btn" id="share-score-btn">Share</button>

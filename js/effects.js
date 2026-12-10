@@ -141,6 +141,13 @@ const effects = {
       }
     }, CELEBRATION_DELAY);
   },
+
+  // New personal record on the game over screen
+  record(element) {
+    if (!element || reduceMotion()) return;
+    const rect = element.getBoundingClientRect();
+    burst(rect, { count: 36, rise: 140, size: 14, duration: 1300 });
+  },
 };
 
 export { effects };
