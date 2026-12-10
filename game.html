@@ -83,8 +83,8 @@
       <!-- Grid overlay bar (lives, mode indicator, etc.) -->
       <div class="grid-overlay-bar">
         <div class="mode-indicator" id="mode-indicator">
-          <span class="mode-icon" id="mode-icon">🖐️</span>
-          <span class="mode-label" id="mode-label">Practice Mode</span>
+          <span class="mode-icon" id="mode-icon">🌱</span>
+          <span class="mode-label" id="mode-label">Warm-up</span>
         </div>
         <div class="lives-display" id="lives-display">
           <span class="heart alive">❤️</span>
@@ -100,27 +100,12 @@
       </div>
 
 
-      <div class="marble-group-container">
-        <div id="marble-group-wrapper" class="marble-group-wrapper">
-          <div id="marble-group" class="marble-group">
-            <!-- Marbles to drag will be added here -->
-          </div>
-          <div id="marble-count-indicator" class="marble-count-indicator"></div>
-        </div>
-      </div>
-
-      <div class="target-number-container" style="display: none">
+      <div class="target-number-container">
         <div class="target-number-display" id="target-number-display">
           <span class="target-plus">+</span>
           <span id="target-number" class="target-number">0</span>
           <div class="marble marble-icon"></div>
         </div>
-      </div>
-
-      <div class="mode-controls">
-        <button id="mode-toggle-btn" class="mode-toggle-btn" disabled>
-          Draw Mode (Locked)
-        </button>
       </div>
 
       <div class="controls">
@@ -136,23 +121,6 @@
           <h3 class="mini-game-problem" id="mini-game-problem">5 + 3</h3>
           <div id="mini-grid-container" class="mini-grid-container">
             <!-- Mini-grid will be created here -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Milestone prompt modal -->
-      <div id="milestone-modal" class="modal" style="display: none">
-        <div class="modal-content">
-          <h2>🎯 Ready for a Challenge?</h2>
-          <p class="modal-message" id="milestone-message">
-            You've placed 100 marbles! Ready to start the challenge?
-          </p>
-          <p class="modal-submessage">
-            In challenge mode, you'll draw target numbers and build streaks to unlock mini-games!
-          </p>
-          <div class="modal-buttons">
-            <button class="modal-secondary-btn" id="milestone-continue-btn">Not yet, keep practicing</button>
-            <button class="modal-primary-btn" id="milestone-start-btn">Let's go!</button>
           </div>
         </div>
       </div>
@@ -228,13 +196,13 @@
           <h2>How to Play</h2>
 	  <div class="instructions-content">
 	    <p>
-	      <strong>🖐️ Practice Mode:</strong> Drag marbles into the grid to learn how placement and carry-over work.
-	      Explore at your own pace, then tap "Start Challenge!" when you're ready.
-	    </p>
-	    <p>
-	      <strong>🎯 Challenge Mode:</strong> Place the required number of marbles by clicking on the correct box.
+	      <strong>🎯 Goal:</strong> Place the required number of marbles by clicking on the correct box.
 	      Early levels show ghost marble previews as you hover, and you can adjust your answer before releasing.
 	      Accurate answers build your streak and earn points!
+	    </p>
+	    <p>
+	      <strong>🌱 Warm-up:</strong> On level 1, mistakes don't cost hearts, so you can get the hang of it.
+	      From level 2, every mistake costs a heart.
 	    </p>
 	    <p>
 	      <strong>⚡ Higher Levels:</strong> As you level up, the challenge gets harder. From level 10, ghost marble

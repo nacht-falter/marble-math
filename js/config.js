@@ -11,5 +11,5 @@ export const GAME_CONFIG = {
     VISUAL_FEEDBACK_UNTIL_LEVEL: 10, // Show ghost marbles and allow adjustments until this level
   },
 
-  MARBLE_MILESTONES: [100, 200, 300], // When to show "Start Challenge?" prompt
+  WARM_UP_UNTIL_LEVEL: 2, // Mistakes don't cost hearts below this level
 };

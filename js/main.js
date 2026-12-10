@@ -1,12 +1,8 @@
 import { addRow } from "./grid.js";
 import {
-  createMarblesInGroup,
-  setupDragHandlers,
   setupChallengeHandlers,
   setupChallengeHandlersPrecise,
   startChallenge,
-  updateModeUI,
-  showModeChangeInstructions,
 } from "./modes.js";
 import { GAME_CONFIG } from "./config.js";
 
@@ -15,13 +11,11 @@ const gameState = {
   rows: [],
   totalMarbles: 0,
   currentRowIndex: 0,
-  gameMode: "practice", // 'practice' or 'challenge'
   challengeVisualFeedback: true, // In challenge mode: show ghost marbles and allow adjustments
   classicDrawMode: false, // false = improved (click anywhere), true = classic (must start at first box)
   currentTargetNumber: 0,
   currentStreak: 0,
   miniGamesUnlocked: 0, // Track how many mini-games have been unlocked
-  milestonesShown: [], // Track which milestone prompts have been shown (100, 200, etc.)
   streakRequirement: GAME_CONFIG.STREAK_TARGET, // Fixed streak requirement for mini-games
   maxLives: GAME_CONFIG.MAX_LIVES,
   currentLives: GAME_CONFIG.MAX_LIVES,
@@ -33,6 +27,10 @@ const gameState = {
     // Level 1: 0-99, Level 2: 100-299, Level 3: 300-599, etc.
     // Formula: level = floor((sqrt(1 + 8*score/BASE) - 1) / 2) + 1
     return Math.floor((Math.sqrt(1 + 8 * this.score / GAME_CONFIG.LEVEL_SCORE_BASE) - 1) / 2) + 1;
+  },
+  // Warm-up: mistakes don't cost hearts until WARM_UP_UNTIL_LEVEL
+  get isWarmUp() {
+    return this.level < GAME_CONFIG.WARM_UP_UNTIL_LEVEL;
   },
   // Calculate total score needed for a given level
   getScoreForLevel(level) {
@@ -107,13 +105,13 @@ const counters = {
 
   // Lives operations
   loseLife() {
-    if (gameState.gameMode === "challenge" && gameState.currentLives > 0) {
+    if (!gameState.isWarmUp && gameState.currentLives > 0) {
       gameState.currentLives--;
     }
   },
 
   gainLife() {
-    if (gameState.gameMode === "challenge" && gameState.currentLives < gameState.maxLives) {
+    if (gameState.currentLives < gameState.maxLives) {
       gameState.currentLives++;
     }
   },
@@ -166,7 +164,7 @@ const display = {
       tooltipMarbleProgress.style.width = `${progress}%`;
     }
 
-    // Always show marble count badge (tracks total marbles in both practice and active modes)
+    // Always show marble count badge
     if (marbleCountBadge) {
       marbleCountBadge.classList.remove("hidden");
     }
@@ -221,13 +219,8 @@ const display = {
       }, 300);
     }
 
-    // Always show level display in active mode
     if (levelDisplay) {
-      if (gameState.gameMode === "challenge") {
-        levelDisplay.classList.remove("hidden");
-      } else {
-        levelDisplay.classList.add("hidden");
-      }
+      levelDisplay.classList.remove("hidden");
     }
   },
 
@@ -274,13 +267,8 @@ const display = {
       }, 500);
     }
 
-    // Always show streak counter in active mode
     if (streakCounter) {
-      if (gameState.gameMode === "challenge") {
-        streakCounter.classList.remove("hidden");
-      } else {
-        streakCounter.classList.add("hidden");
-      }
+      streakCounter.classList.remove("hidden");
     }
   },
 
@@ -288,14 +276,9 @@ const display = {
     const livesDisplay = document.getElementById("lives-display");
     if (!livesDisplay) return;
 
-    // Always show lives display, but disable in practice mode
+    // Always show lives display, but dim it during the warm-up
     livesDisplay.classList.remove("hidden");
-
-    if (gameState.gameMode === "challenge") {
-      livesDisplay.classList.remove("disabled");
-    } else {
-      livesDisplay.classList.add("disabled");
-    }
+    livesDisplay.classList.toggle("disabled", gameState.isWarmUp);
 
     // Update heart icons
     const hearts = livesDisplay.querySelectorAll(".heart");
@@ -319,8 +302,8 @@ const display = {
       }
     });
 
-    // Animate only the heart that changed (only in active mode)
-    if (animate && gameState.gameMode === "challenge" && changedHeartIndex !== -1) {
+    // Animate only the heart that changed
+    if (animate && changedHeartIndex !== -1) {
       const changedHeart = hearts[changedHeartIndex];
       changedHeart.classList.add("bump");
       setTimeout(() => {
@@ -384,17 +367,9 @@ function initGame() {
   const gridContainer = document.getElementById("grid-container");
   gridContainer.innerHTML = ""; // Clear existing rows
 
-  // Clear marble group
-  const marbleGroup = document.getElementById("marble-group");
-  if (marbleGroup) {
-    marbleGroup.innerHTML = "";
-  }
-
   gameState.rows = [];
   gameState.currentRowIndex = 0;
-  gameState.gameMode = "practice";
   gameState.currentTargetNumber = 0;
-  gameState.milestonesShown = [];
 
   // Reset all counters
   counters.resetMarbles();
@@ -403,31 +378,16 @@ function initGame() {
   counters.resetMiniGames();
   counters.resetLives();
 
-  // Initialize "Start Challenge" button
-  const modeToggleBtn = document.getElementById("mode-toggle-btn");
-  if (modeToggleBtn) {
-    modeToggleBtn.disabled = false;
-    modeToggleBtn.textContent = "🎯 Start Challenge!";
-  }
-
-  // Update displays
-  updateModeUI();
-  display.updateAll();
-
   addRow();
-  createMarblesInGroup();
 
-  // Show practice mode modal only on first load
-  if (isFirstGameInit) {
-    showModeChangeInstructions("practice");
-    isFirstGameInit = false;
-  }
+  // Show the warm-up instructions only on first load
+  startChallenge(isFirstGameInit);
+  isFirstGameInit = false;
 }
 
 // Start the game when page loads
 document.addEventListener("DOMContentLoaded", () => {
   initGame();
-  setupDragHandlers();
   setupChallengeHandlers();
   setupChallengeHandlersPrecise();
 
@@ -437,12 +397,6 @@ document.addEventListener("DOMContentLoaded", () => {
     resetBtn.addEventListener("click", () => {
       initGame();
     });
-  }
-
-  // Setup start challenge button
-  const modeToggleBtn = document.getElementById("mode-toggle-btn");
-  if (modeToggleBtn) {
-    modeToggleBtn.addEventListener("click", startChallenge);
   }
 
   // Setup instructions modal

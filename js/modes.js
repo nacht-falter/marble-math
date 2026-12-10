@@ -43,10 +43,8 @@ function createAndPlaceMarble(box) {
   // Track marbles placed in challenge mode for level calculation
   // Multiply by current streak (minimum 1x)
   counters.incrementMarbles();
-  if (gameState.gameMode === "challenge") {
-    const streakMultiplier = Math.max(1, gameState.currentStreak);
-    counters.addScore(streakMultiplier);
-  }
+  const streakMultiplier = Math.max(1, gameState.currentStreak);
+  counters.addScore(streakMultiplier);
   newMarble.textContent = gameState.totalMarbles;
 
   // Get current row for color
@@ -70,11 +68,9 @@ function createAndPlaceMarble(box) {
 
 // Helper: Update challenge difficulty based on level
 function updateChallengeDifficulty() {
-  if (gameState.gameMode === "challenge") {
-    const currentLevel = gameState.level;
-    const visualFeedbackUntilLevel = GAME_CONFIG.CHALLENGE_DIFFICULTY.VISUAL_FEEDBACK_UNTIL_LEVEL;
-    gameState.challengeVisualFeedback = currentLevel < visualFeedbackUntilLevel;
-  }
+  const currentLevel = gameState.level;
+  const visualFeedbackUntilLevel = GAME_CONFIG.CHALLENGE_DIFFICULTY.VISUAL_FEEDBACK_UNTIL_LEVEL;
+  gameState.challengeVisualFeedback = currentLevel < visualFeedbackUntilLevel;
 }
 
 // Helper: Check for level-up and update difficulty
@@ -85,6 +81,13 @@ function checkForLevelUpAndDifficultyChange(previousLevel) {
 
   // Update challenge difficulty if level changed
   if (leveledUp) {
+    // Leaving the warm-up: from now on mistakes cost hearts
+    if (previousLevel < GAME_CONFIG.WARM_UP_UNTIL_LEVEL && newLevel >= GAME_CONFIG.WARM_UP_UNTIL_LEVEL) {
+      updateModeUI();
+      display.updateLives();
+      showModeChangeInstructions("warmup-over");
+    }
+
     const previousVisualFeedback = gameState.challengeVisualFeedback;
     updateChallengeDifficulty();
 
@@ -102,43 +105,8 @@ function checkForLevelUpAndDifficultyChange(previousLevel) {
   return { newLevel, leveledUp };
 }
 
-function createMarblesInGroup() {
-  const marbleGroup = document.getElementById("marble-group");
-  const marbleCountIndicator = document.getElementById(
-    "marble-count-indicator",
-  );
-  const marbleCount = Math.floor(Math.random() * 10) + 1;
-
-  marbleCountIndicator.textContent = marbleCount;
-
-  for (let i = 0; i < marbleCount; i++) {
-    const marble = document.createElement("div");
-    marble.className = "marble";
-    if (i === 0) {
-      marble.classList.add("first-marble");
-    }
-    marbleGroup.appendChild(marble);
-  }
-}
-
-// Add marbles to grid - either from marble-group or directly (mini-game)
-function placeMarbleGroupInGrid(directCount = null) {
-  let marbleCount;
-
-  if (directCount !== null) {
-    // Direct placement (mini-game): create marbles directly in grid
-    marbleCount = directCount;
-  } else {
-    // Normal placement: get marbles from marble group
-    const marbleGroup = document.getElementById("marble-group");
-    const marbles = Array.from(marbleGroup.querySelectorAll(".marble"));
-    marbleCount = marbles.length;
-
-    if (marbleCount === 0) {
-      return;
-    }
-  }
-
+// Add marbles to the grid one by one (mini-game reward)
+function placeMarblesInGrid(marbleCount) {
   // Collect all boxes that need marbles first
   const boxesToFill = [];
   let currentRow = gameState.rows[gameState.currentRowIndex];
@@ -182,7 +150,7 @@ function placeMarbleGroupInGrid(directCount = null) {
     if (marker) marker.remove();
   });
 
-  // Helper function for post-placement cleanup
+  // Post-placement cleanup
   const finishPlacement = () => {
     // Ensure there's always at least one regular (non-collapsed) row available
     const hasRegularRow = gameState.rows.some((row) => !row.isCollapsed);
@@ -208,18 +176,9 @@ function placeMarbleGroupInGrid(directCount = null) {
       }
     }
 
-    // Clear the marble group (only if we were using it)
-    if (directCount === null) {
-      const marbleGroup = document.getElementById("marble-group");
-      marbleGroup.innerHTML = "";
-
-      // Generate new marbles for the next round
-      createMarblesInGroup();
-    }
-
     // Update displays - check if level changed for animation
     const previousLevel = gameState.currentLevel;
-    const { newLevel, leveledUp } = checkForLevelUpAndDifficultyChange(previousLevel);
+    const { leveledUp } = checkForLevelUpAndDifficultyChange(previousLevel);
 
     display.updateMarbles();
     display.updateLevel(leveledUp);
@@ -227,482 +186,28 @@ function placeMarbleGroupInGrid(directCount = null) {
     // Ensure there's always an empty row at the bottom
     ensureEmptyRowBelowLastRow();
 
-    // Update target-box highlight for mini-game placements
-    if (directCount !== null) {
-      document.querySelectorAll(".box.target-box").forEach((box) => {
-        box.classList.remove("target-box");
-      });
-      const firstEmptyBox = getFirstEmptyBox();
-      if (firstEmptyBox) {
-        firstEmptyBox.box.classList.add("target-box");
-      }
-    }
-  };
-
-  // Place marbles with staggering only if from mini-game (directCount is set)
-  if (directCount !== null) {
-    let currentRow = gameState.rows[gameState.currentRowIndex];
-
-    boxesToFill.forEach((box, index) => {
-      setTimeout(() => {
-        // Create and place marble
-        const rowData = createAndPlaceMarble(box);
-        if (rowData) {
-          currentRow = rowData;
-        }
-
-        // Check for collapses after each marble
-        const newRow = handleCollapse();
-        if (newRow) {
-          currentRow = newRow;
-        }
-      }, index * MARBLE_STAGGER_DELAY);
+    // Update target-box highlight
+    document.querySelectorAll(".box.target-box").forEach((box) => {
+      box.classList.remove("target-box");
     });
-
-    // Run cleanup after all marbles are placed
-    const totalDelay = boxesToFill.length * MARBLE_STAGGER_DELAY + MARBLE_PLACEMENT_BUFFER;
-    setTimeout(finishPlacement, totalDelay);
-  } else {
-    // No staggering for normal placement
-    let currentRow = gameState.rows[gameState.currentRowIndex];
-
-    boxesToFill.forEach(box => {
-      const rowData = createAndPlaceMarble(box);
-      if (rowData) {
-        currentRow = rowData;
-      }
-
-      const newRow = handleCollapse();
-      if (newRow) {
-        currentRow = newRow;
-      }
-    });
-
-    // Run cleanup immediately
-    finishPlacement();
-  }
-}
-
-// Setup custom drag handlers for marble group using mouse events
-function setupDragHandlers() {
-  const marbleGroupWrapper = document.getElementById("marble-group-wrapper");
-  const marbleGroup = document.getElementById("marble-group");
-  const marbleGroupContainer = document.querySelector(".marble-group-container");
-  let isDragging = false;
-  let offsetX = 0;
-  let offsetY = 0;
-  let currentSplitState = null; // Track current split state to avoid unnecessary updates
-
-  // Helper function to start dragging
-  function startDragging(clientX, clientY) {
-    isDragging = true;
-    const rect = marbleGroupWrapper.getBoundingClientRect();
-    offsetX = clientX - rect.left;
-    offsetY = clientY - rect.top;
-
-    marbleGroupWrapper.classList.add("dragging");
-
-    // Preserve parent container height to prevent layout shift
-    if (marbleGroupContainer) {
-      const containerHeight = marbleGroupContainer.offsetHeight;
-      marbleGroupContainer.style.height = containerHeight + "px";
-    }
-
-    marbleGroupWrapper.style.position = "fixed";
-    marbleGroupWrapper.style.zIndex = "1000";
-    marbleGroupWrapper.style.pointerEvents = "none"; // Allow detecting elements underneath
-
-    // Set grabbing cursor on body while dragging
-    document.body.style.cursor = "grabbing";
-
-    // Position the marble group wrapper at cursor
-    marbleGroupWrapper.style.left = clientX - offsetX + "px";
-    marbleGroupWrapper.style.top = clientY - offsetY + "px";
-
-    // Highlight the first empty box
     const firstEmptyBox = getFirstEmptyBox();
     if (firstEmptyBox) {
       firstEmptyBox.box.classList.add("target-box");
     }
-  }
+  };
 
-  // Mouse down handler
-  marbleGroupWrapper.addEventListener(
-    "mousedown",
-    (e) => {
-      startDragging(e.clientX, e.clientY);
-      e.preventDefault();
-      e.stopPropagation();
-    },
-    true,
-  );
-
-  // Touch start handler
-  marbleGroupWrapper.addEventListener(
-    "touchstart",
-    (e) => {
-      if (e.touches.length === 1) {
-        const touch = e.touches[0];
-        startDragging(touch.clientX, touch.clientY);
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    },
-    { passive: false, capture: true },
-  );
-
-  // Helper function for dragging movement
-  function handleDragMove(clientX, clientY) {
-    if (!isDragging) return;
-
-    // Move the marble group wrapper with the cursor
-    marbleGroupWrapper.style.left = clientX - offsetX + "px";
-    marbleGroupWrapper.style.top = clientY - offsetY + "px";
-
-    // Check if we're over the drop target and need to show split
-    updateSplitVisualization();
-  }
-
-  // Mouse move handler
-  document.addEventListener("mousemove", (e) => {
-    handleDragMove(e.clientX, e.clientY);
+  // Place marbles with a stagger, checking for collapses after each one
+  boxesToFill.forEach((box, index) => {
+    setTimeout(() => {
+      createAndPlaceMarble(box);
+      handleCollapse();
+    }, index * MARBLE_STAGGER_DELAY);
   });
 
-  // Touch move handler
-  document.addEventListener("touchmove", (e) => {
-    if (!isDragging) return; // Leave scrolling alone (e.g. in modals) when not dragging
-    if (e.touches.length === 1) {
-      const touch = e.touches[0];
-      handleDragMove(touch.clientX, touch.clientY);
-      e.preventDefault(); // Prevent scrolling while dragging
-    }
-  }, { passive: false });
-
-  // Helper function for ending drag
-  function endDragging() {
-    if (!isDragging) return;
-
-    // Get the first marble in the group
-    const firstMarble = marbleGroup.querySelector(".marble");
-
-    // Check what element is under the first marble
-    let checkX, checkY;
-    if (firstMarble) {
-      const firstMarbleRect = firstMarble.getBoundingClientRect();
-      checkX = firstMarbleRect.left + firstMarbleRect.width / 2;
-      checkY = firstMarbleRect.top + firstMarbleRect.height / 2;
-    } else {
-      const marbleGroupRect = marbleGroup.getBoundingClientRect();
-      checkX = marbleGroupRect.left + marbleGroupRect.width / 2;
-      checkY = marbleGroupRect.top + marbleGroupRect.height / 2;
-    }
-
-    const elementUnder = document.elementFromPoint(checkX, checkY);
-    const firstEmptyBox = getFirstEmptyBox();
-
-    // Remove highlight from all boxes
-    document.querySelectorAll(".box.target-box").forEach((box) => {
-      box.classList.remove("target-box");
-    });
-
-    const isValidDrop = firstEmptyBox && elementUnder === firstEmptyBox.box;
-
-    // Clear split visualization
-    clearSplitVisualization();
-
-    if (isValidDrop) {
-      // Valid drop - add marbles to boxes
-      placeMarbleGroupInGrid();
-    }
-
-    // Reset marble group wrapper position
-    isDragging = false;
-    currentSplitState = null; // Reset split state tracking
-    marbleGroupWrapper.classList.remove("dragging");
-    marbleGroupWrapper.style.position = "";
-    marbleGroupWrapper.style.zIndex = "";
-    marbleGroupWrapper.style.pointerEvents = "";
-    marbleGroupWrapper.style.left = "";
-    marbleGroupWrapper.style.top = "";
-
-    // Reset cursor on body
-    document.body.style.cursor = "";
-
-    // Reset parent container height
-    if (marbleGroupContainer) {
-      marbleGroupContainer.style.height = "";
-    }
-  }
-
-  // Mouse up handler
-  document.addEventListener("mouseup", (e) => {
-    endDragging();
-  });
-
-  // Touch end handler
-  document.addEventListener("touchend", (e) => {
-    endDragging();
-  });
-
-  function updateSplitVisualization() {
-    if (!isDragging) return;
-
-    // Get the first marble in the group
-    const firstMarble = marbleGroup.querySelector(".marble");
-    if (!firstMarble) return;
-
-    const firstMarbleRect = firstMarble.getBoundingClientRect();
-    const checkX = firstMarbleRect.left + firstMarbleRect.width / 2;
-    const checkY = firstMarbleRect.top + firstMarbleRect.height / 2;
-    const elementUnder = document.elementFromPoint(checkX, checkY);
-    const firstEmptyBox = getFirstEmptyBox();
-
-    // Determine the new split state
-    let newSplitState = null;
-
-    // Only show split if we're over the correct box
-    if (firstEmptyBox && elementUnder === firstEmptyBox.box) {
-      // Calculate how many marbles fit in the row containing the first empty box
-      const targetRow = gameState.rows[firstEmptyBox.rowIndex];
-      const emptyBoxesInRow = targetRow.boxes.filter(
-        (box) => !hasRealMarble(box),
-      ).length;
-      const totalMarbles = marbleGroup.querySelectorAll(".marble").length;
-
-      // Only show split if marbles need to be split AND at least 1 marble goes in the first row
-      if (totalMarbles > emptyBoxesInRow && emptyBoxesInRow > 0) {
-        // Split needed
-        const marblesInFirstRow = emptyBoxesInRow;
-        const marblesInSecondRow = totalMarbles - emptyBoxesInRow;
-        newSplitState = `${marblesInFirstRow}-${marblesInSecondRow}`;
-      } else {
-        // All marbles fit, no split needed
-        newSplitState = "no-split";
-      }
-    } else {
-      // Not over drop target
-      newSplitState = "no-split";
-    }
-
-    // Update visualization based on state
-    if (newSplitState === "no-split" || newSplitState === null) {
-      // Only clear if we were previously showing split visualization
-      if (currentSplitState !== "no-split" && currentSplitState !== null) {
-        clearSplitVisualization();
-        currentSplitState = newSplitState;
-      }
-    } else {
-      // Always update split visualization to track moving marbles
-      const [firstCount, secondCount] = newSplitState.split("-").map(Number);
-      showSplitVisualization(firstCount, secondCount);
-      currentSplitState = newSplitState;
-    }
-  }
-
-  function showSplitVisualization(firstCount, secondCount) {
-    // Get or create split indicators container
-    let indicatorsContainer = document.getElementById(
-      "split-indicators-container",
-    );
-    const marbleCountIndicator = document.getElementById(
-      "marble-count-indicator",
-    );
-    const marbles = Array.from(marbleGroup.querySelectorAll(".marble"));
-
-    if (!indicatorsContainer) {
-      indicatorsContainer = document.createElement("div");
-      indicatorsContainer.id = "split-indicators-container";
-      indicatorsContainer.className = "split-indicators-container";
-      marbleGroupWrapper.appendChild(indicatorsContainer);
-
-      const firstIndicator = document.createElement("div");
-      firstIndicator.id = "split-indicator-1";
-      firstIndicator.className = "marble-count-indicator split-indicator";
-
-      const secondIndicator = document.createElement("div");
-      secondIndicator.id = "split-indicator-2";
-      secondIndicator.className =
-        "marble-count-indicator split-indicator split-indicator-second";
-
-      indicatorsContainer.appendChild(firstIndicator);
-      indicatorsContainer.appendChild(secondIndicator);
-    }
-
-    const firstIndicator = document.getElementById("split-indicator-1");
-    const secondIndicator = document.getElementById("split-indicator-2");
-
-    // Hide main indicator and show split indicators
-    marbleCountIndicator.style.display = "none";
-    indicatorsContainer.style.display = "flex";
-
-    firstIndicator.textContent = firstCount;
-    secondIndicator.textContent = secondCount;
-
-    // Add visual split marker to the first marble of the second group
-    marbles.forEach((marble, index) => {
-      if (index === firstCount) {
-        marble.classList.add("split-marker");
-      } else {
-        marble.classList.remove("split-marker");
-      }
-    });
-
-    // Get or create next row for positioning
-    const nextRowIndex = gameState.currentRowIndex + 1;
-
-    // Get next row (should always exist since we maintain an empty row)
-    if (nextRowIndex >= gameState.rows.length) {
-      return; // No next row available, can't show split visualization
-    }
-    const nextRow = gameState.rows[nextRowIndex];
-
-    // Track marble positions for both groups
-    let firstGroupFirstMarble = null;
-    let firstGroupLastMarble = null;
-    let secondGroupFirstMarble = null;
-    let secondGroupLastMarble = null;
-
-    marbles.forEach((marble, index) => {
-      const marbleRect = marble.getBoundingClientRect();
-
-      if (index < firstCount) {
-        // First group
-        if (index === 0) {
-          firstGroupFirstMarble = marbleRect;
-        }
-        if (index === firstCount - 1) {
-          firstGroupLastMarble = marbleRect;
-        }
-      } else {
-        // Second group - position at next row boxes
-        const boxIndex = index - firstCount;
-        const targetBox = nextRow.boxes?.[boxIndex];
-        const boxRect = targetBox.getBoundingClientRect();
-
-        // Store original position if not already stored
-        if (!marble.dataset.originalPosition) {
-          marble.dataset.originalPosition = "true";
-        }
-
-        // Position this marble at the target box location
-        marble.style.position = "fixed";
-        marble.style.left =
-          boxRect.left + (boxRect.width - marble.offsetWidth) / 2 + "px";
-        marble.style.top =
-          boxRect.top + (boxRect.height - marble.offsetHeight) / 2 + "px";
-        marble.style.zIndex = "999";
-
-        // Track the first and last marbles in the second group for positioning the indicator
-        if (index === firstCount) {
-          secondGroupFirstMarble = boxRect;
-        }
-        if (index === marbles.length - 1) {
-          secondGroupLastMarble = boxRect;
-        }
-      }
-    });
-
-    // Get box dimensions for width calculation (to match marble-count-indicator)
-    const currentRow = gameState.rows[gameState.currentRowIndex];
-    const firstBox = currentRow.boxes[0];
-    const firstBoxRect = firstBox.getBoundingClientRect();
-    const boxWidth = firstBoxRect.width;
-
-    // Get the computed gap from row
-    const rowElement = currentRow.element.querySelector('.row');
-    const rowStyles = window.getComputedStyle(rowElement);
-    const boxGap = parseFloat(rowStyles.gap);
-
-    // Position the first indicator below the first group
-    // Recalculate positions on every call to track moving marbles
-    if (firstGroupFirstMarble && firstGroupLastMarble) {
-      // Get current positions of the marbles (they may have moved)
-      const currentFirstMarble = marbles[0].getBoundingClientRect();
-      const currentLastMarbleOfFirstGroup = marbles[firstCount - 1].getBoundingClientRect();
-
-      // Calculate fixed width based on number of marbles and box dimensions
-      const indicatorWidth = firstCount * boxWidth + (firstCount - 1) * boxGap;
-
-      firstIndicator.style.position = "fixed";
-      firstIndicator.style.left = currentFirstMarble.left + "px";
-      firstIndicator.style.top = currentLastMarbleOfFirstGroup.bottom + 10 + "px";
-      firstIndicator.style.width = indicatorWidth + "px";
-      firstIndicator.style.zIndex = "1000";
-      firstIndicator.style.textAlign = "center";
-    }
-
-    // Position the second indicator below the second group in the next row
-    // Recalculate positions on every call to track repositioned marbles
-    if (secondGroupFirstMarble && secondGroupLastMarble) {
-      // Get current positions of the second group marbles
-      const currentFirstMarbleOfSecondGroup = marbles[firstCount].getBoundingClientRect();
-      const currentLastMarble = marbles[marbles.length - 1].getBoundingClientRect();
-
-      // Calculate fixed width based on number of marbles and box dimensions
-      const indicatorWidth =
-        secondCount * boxWidth + (secondCount - 1) * boxGap;
-
-      secondIndicator.style.position = "fixed";
-      secondIndicator.style.left = currentFirstMarbleOfSecondGroup.left + "px";
-      secondIndicator.style.top = currentLastMarble.bottom + 10 + "px";
-      secondIndicator.style.width = indicatorWidth + "px";
-      secondIndicator.style.zIndex = "1000";
-      secondIndicator.style.textAlign = "center";
-    }
-  }
-
-  function clearSplitVisualization() {
-    const indicatorsContainer = document.getElementById(
-      "split-indicators-container",
-    );
-    const marbleCountIndicator = document.getElementById(
-      "marble-count-indicator",
-    );
-    const firstIndicator = document.getElementById("split-indicator-1");
-    const secondIndicator = document.getElementById("split-indicator-2");
-
-    if (indicatorsContainer) indicatorsContainer.style.display = "none";
-    if (marbleCountIndicator) marbleCountIndicator.style.display = "block";
-
-    // Reset first indicator positioning
-    if (firstIndicator) {
-      firstIndicator.style.position = "";
-      firstIndicator.style.left = "";
-      firstIndicator.style.top = "";
-      firstIndicator.style.width = "";
-      firstIndicator.style.zIndex = "";
-      firstIndicator.style.textAlign = "";
-    }
-
-    // Reset second indicator positioning
-    if (secondIndicator) {
-      secondIndicator.style.position = "";
-      secondIndicator.style.left = "";
-      secondIndicator.style.top = "";
-      secondIndicator.style.width = "";
-      secondIndicator.style.zIndex = "";
-      secondIndicator.style.textAlign = "";
-    }
-
-    // Reset marble positions and remove split markers
-    const marbles = marbleGroup.querySelectorAll(".marble");
-    marbles.forEach((marble) => {
-      marble.classList.remove("split-marker");
-
-      // Reset positioning for marbles that were moved to next row
-      if (marble.dataset.originalPosition) {
-        marble.style.position = "";
-        marble.style.left = "";
-        marble.style.top = "";
-        marble.style.zIndex = "";
-        delete marble.dataset.originalPosition;
-      }
-    });
-
-    // No need to remove temporary rows - we always maintain an empty row at the bottom
-  }
+  // Run cleanup after all marbles are placed
+  const totalDelay = boxesToFill.length * MARBLE_STAGGER_DELAY + MARBLE_PLACEMENT_BUFFER;
+  setTimeout(finishPlacement, totalDelay);
 }
-
 
 // Generate a new target number for draw mode
 function generateTargetNumber() {
@@ -742,7 +247,7 @@ function setupChallengeHandlers() {
 
   // Helper function to start drawing
   function startDrawing(box) {
-    if (gameState.gameMode !== "challenge" || !gameState.challengeVisualFeedback) return;
+    if (!gameState.challengeVisualFeedback) return;
     if (!box) return;
 
     // Check if this box has a real marble (ghost marbles don't count)
@@ -797,7 +302,7 @@ function setupChallengeHandlers() {
 
   // Helper function for draw move and hover preview
   function handleDrawMove(box, clientY) {
-    if (gameState.gameMode !== "challenge" || !gameState.challengeVisualFeedback) return;
+    if (!gameState.challengeVisualFeedback) return;
 
     // Only update if the box changed (avoid unnecessary updates on every pixel move)
     if (box === lastHoveredBox) return;
@@ -856,7 +361,7 @@ function setupChallengeHandlers() {
 
   // Helper function to end drawing
   function endDrawing() {
-    if (!isDrawing || gameState.gameMode !== "challenge") return;
+    if (!isDrawing) return;
 
     isDrawing = false;
 
@@ -926,7 +431,7 @@ function setupChallengeHandlersPrecise() {
 
   // Helper function to handle box click
   function handleBoxClick(box) {
-    if (gameState.gameMode !== "challenge" || gameState.challengeVisualFeedback) return;
+    if (gameState.challengeVisualFeedback) return;
     if (!box) return;
 
     // Get the first empty box
@@ -980,7 +485,7 @@ function setupChallengeHandlersPrecise() {
       }, 500);
 
       // Reset streak on wrong answer
-      if (gameState.gameMode === "challenge" && gameState.currentStreak > 0) {
+      if (gameState.currentStreak > 0) {
         counters.resetStreak();
         display.updateStreak();
       }
@@ -1069,8 +574,8 @@ function getBoxesFromStartToHover(startBox, hoverBox) {
   return getBoxesInRange(allBoxes, startBox, hoverBox);
 }
 
-// Unified collapse handler for both practice and challenge modes
-// Returns the newly created row for practice mode to update currentRow
+// Collapse handler: turns full rows into tens, hundreds and thousands
+// Returns the current row after a collapse
 function handleCollapse() {
   if (gameState.totalMarbles % 1000 === 0 && gameState.totalMarbles > 0) {
     // Remove any regular rows that might exist
@@ -1109,12 +614,9 @@ function handleCollapse() {
       gameState.currentRowIndex = firstRegularIndex;
     }
 
-    // Return the current row for practice mode
+    // Return the current row
     return gameState.rows[gameState.currentRowIndex];
   } else if (gameState.totalMarbles % 100 === 0 && gameState.totalMarbles > 0) {
-    // Show milestone prompt (suggest starting challenge)
-    showMilestonePrompt(gameState.totalMarbles);
-
     // Collapse rows
     collapseToHundred(gameState.totalMarbles);
 
@@ -1133,7 +635,7 @@ function handleCollapse() {
       gameState.currentRowIndex = firstRegularIndex;
     }
 
-    // Return the current row for practice mode
+    // Return the current row
     return gameState.rows[gameState.currentRowIndex];
   }
 
@@ -1143,50 +645,6 @@ function handleCollapse() {
 // Check for collapses at milestones (used by draw mode)
 function checkForCollapses() {
   handleCollapse();
-}
-
-// Show milestone prompt when player reaches 100, 200, 300, etc. marbles
-function showMilestonePrompt(marbleCount) {
-  // Only show at multiples of 100, and only in practice mode
-  if (marbleCount % 100 !== 0 || gameState.gameMode !== "practice") {
-    return;
-  }
-
-  // Check if we've already shown this milestone
-  if (gameState.milestonesShown.includes(marbleCount)) {
-    return;
-  }
-
-  // Mark this milestone as shown
-  gameState.milestonesShown.push(marbleCount);
-
-  const modal = document.getElementById("milestone-modal");
-  if (!modal) return;
-
-  // Update message with marble count
-  const message = document.getElementById("milestone-message");
-  if (message) {
-    message.textContent = `You've placed ${marbleCount} marbles! Ready to start the challenge?`;
-  }
-
-  modal.style.display = "flex";
-
-  // Setup button handlers
-  const continueBtn = document.getElementById("milestone-continue-btn");
-  const startBtn = document.getElementById("milestone-start-btn");
-
-  if (continueBtn) {
-    continueBtn.onclick = () => {
-      modal.style.display = "none";
-    };
-  }
-
-  if (startBtn) {
-    startBtn.onclick = () => {
-      modal.style.display = "none";
-      startChallenge();
-    };
-  }
 }
 
 function generateMathProblem(level) {
@@ -1797,7 +1255,7 @@ function validateMiniGameAnswer(boxesFromPreciseMode = null) {
 
           // Start placing marbles in main grid after modal has fully collapsed
           clearAllGhostMarbles();
-          placeMarbleGroupInGrid(correctAnswer);
+          placeMarblesInGrid(correctAnswer);
         }, 600);
     }, 100); // Reduced delay for faster response
   } else {
@@ -1926,32 +1384,30 @@ function fillDrawnBoxes(boxes, isCorrect) {
         }
       }
 
-      // Update streak (only in challenge mode)
+      // Update streak
       let willShowMiniGame = false;
-      if (gameState.gameMode === "challenge") {
-        // Only increment streak if we haven't reached the requirement yet
-        // This prevents going from 5/5 to 6/5, 7/5, etc.
-        if (gameState.currentStreak < gameState.streakRequirement) {
-          counters.incrementStreak();
-          display.updateStreak(true); // Animate on increase
+      // Only increment streak if we haven't reached the requirement yet
+      // This prevents going from 5/5 to 6/5, 7/5, etc.
+      if (gameState.currentStreak < gameState.streakRequirement) {
+        counters.incrementStreak();
+        display.updateStreak(true); // Animate on increase
 
-          // Check if we've just reached the requirement
-          if (gameState.currentStreak >= gameState.streakRequirement) {
-            willShowMiniGame = true;
+        // Check if we've just reached the requirement
+        if (gameState.currentStreak >= gameState.streakRequirement) {
+          willShowMiniGame = true;
 
-            // Immediately disable target display to show mini game is coming
-            const targetContainer = document.querySelector(".target-number-container");
-            if (targetContainer) {
-              targetContainer.classList.add("disabled-for-minigame");
-            }
-
-            setTimeout(() => {
-              showMiniGame();
-              counters.incrementMiniGames();
-              counters.resetStreak();
-              display.updateStreak();
-            }, 500);
+          // Immediately disable target display to show mini game is coming
+          const targetContainer = document.querySelector(".target-number-container");
+          if (targetContainer) {
+            targetContainer.classList.add("disabled-for-minigame");
           }
+
+          setTimeout(() => {
+            showMiniGame();
+            counters.incrementMiniGames();
+            counters.resetStreak();
+            display.updateStreak();
+          }, 500);
         }
       }
 
@@ -1978,8 +1434,8 @@ function fillDrawnBoxes(boxes, isCorrect) {
       boxes.forEach((box) => box.classList.remove("feedback-incorrect"));
     }, 500);
 
-    // Reset streak on wrong answer (only in challenge mode)
-    if (gameState.gameMode === "challenge" && gameState.currentStreak > 0) {
+    // Reset streak on wrong answer
+    if (gameState.currentStreak > 0) {
       counters.resetStreak();
       display.updateStreak();
     }
@@ -2014,11 +1470,6 @@ function ensureEmptyRowAvailable() {
 
 // Remove unnecessary empty rows (but keep enough for the current max target)
 function removeUnnecessaryEmptyRows() {
-  // Only applies to challenge mode
-  if (gameState.gameMode !== "challenge") {
-    return;
-  }
-
   // Get all regular (non-collapsed) rows
   const regularRows = gameState.rows.filter((row) => !row.isCollapsed);
 
@@ -2145,23 +1596,15 @@ function ensureEmptyRowBelowLastRow() {
     totalEmptyBoxes += row.boxes.filter(b => !hasRealMarble(b)).length;
   });
 
-  if (gameState.gameMode === "challenge") {
-    // In challenge mode, ensure enough empty boxes for the max target
-    // Calculate max possible target for current level (same logic as generateTargetNumber)
-    const level = gameState.level;
-    const maxTargetForLevel = Math.min(9 + level, 30);
+  // In challenge mode, ensure enough empty boxes for the max target
+  // Calculate max possible target for current level (same logic as generateTargetNumber)
+  const level = gameState.level;
+  const maxTargetForLevel = Math.min(9 + level, 30);
 
-    // Add rows until we have enough empty boxes for the max target
-    while (totalEmptyBoxes < maxTargetForLevel) {
-      addRow();
-      totalEmptyBoxes += 10; // Each new row adds 10 empty boxes
-    }
-  } else {
-    // In practice mode, ensure at least one empty row exists for split visualization
-    // This is needed so the second split indicator has a row to position at
-    if (totalEmptyBoxes < 10) {
-      addRow();
-    }
+  // Add rows until we have enough empty boxes for the max target
+  while (totalEmptyBoxes < maxTargetForLevel) {
+    addRow();
+    totalEmptyBoxes += 10; // Each new row adds 10 empty boxes
   }
 }
 
@@ -2174,15 +1617,16 @@ function showModeChangeInstructions(mode) {
 
   if (!modal || !title || !instructionContainer || !continueBtn) return;
 
-  if (mode === "practice") {
-    title.textContent = "🖐️ Practice Mode";
-    instructionContainer.innerHTML = `
-      <p>Drag marbles into the grid to practice. Start Challenge mode when you're ready!</p>
-    `;
-  } else if (mode === "challenge") {
-    title.textContent = "🎯 Challenge Mode";
+  if (mode === "warmup") {
+    title.textContent = "🌱 Warm-up";
     instructionContainer.innerHTML = `
       <p>Draw marbles to match the target. Build streaks to unlock mini-games!</p>
+      <p>Mistakes don't cost hearts until you reach level 2.</p>
+    `;
+  } else if (mode === "warmup-over") {
+    title.textContent = "🎯 Warm-up complete!";
+    instructionContainer.innerHTML = `
+      <p>From now on, every mistake costs a heart.</p>
     `;
   } else if (mode === "precise") {
     title.textContent = "⚡ Precision Mode";
@@ -2210,112 +1654,41 @@ function showModeChangeInstructions(mode) {
   }
 }
 
-// Start the challenge - one-way transition from practice to challenge mode
-function startChallenge() {
-  // Can only start challenge from practice mode
-  if (gameState.gameMode !== "practice") {
-    return;
-  }
-
-  // Switch to challenge mode
-  gameState.gameMode = "challenge";
-
-  // Initialize challenge difficulty based on current level
+// Start a new game on a fresh grid
+function startChallenge(showInstructions = false) {
   updateChallengeDifficulty();
-
-  // Reset lives to max when starting challenge
   counters.resetLives();
-
   updateModeUI();
   generateTargetNumber();
-
-  // Activate all stat badges immediately
   display.updateAll();
 
-  // Show mode change instructions
-  showModeChangeInstructions("challenge");
+  if (showInstructions) {
+    showModeChangeInstructions("warmup");
+  }
 }
 
-// Update UI based on current mode
+// Update UI based on current difficulty
 function updateModeUI() {
-  const marbleGroupContainer = document.querySelector(
-    ".marble-group-container",
-  );
-  const targetNumberContainer = document.querySelector(
-    ".target-number-container",
-  );
-  const targetDisplay = document.getElementById("target-number-display");
-  const targetNumber = document.getElementById("target-number");
-  const modeControls = document.querySelector(".mode-controls");
   const gridContainer = document.getElementById("grid-container");
-  const gameContainer = document.querySelector(".game-container");
-  const modeIndicator = document.getElementById("mode-indicator");
   const modeIcon = document.getElementById("mode-icon");
   const modeLabel = document.getElementById("mode-label");
-
-  // Update practice mode class on game container
-  if (gameContainer) {
-    if (gameState.gameMode === "practice") {
-      gameContainer.classList.add("practice-mode");
-    } else {
-      gameContainer.classList.remove("practice-mode");
-    }
-  }
 
   // Remove target-box from all boxes first
   document.querySelectorAll(".box.target-box").forEach((box) => {
     box.classList.remove("target-box");
   });
 
-  // Update cursor style based on mode and difficulty
+  // Update cursor style based on difficulty
   if (gridContainer) {
-    gridContainer.classList.remove("challenge-mode", "visual-feedback", "no-visual-feedback");
-    if (gameState.gameMode === "challenge") {
-      gridContainer.classList.add("challenge-mode");
-      if (gameState.challengeVisualFeedback) {
-        gridContainer.classList.add("visual-feedback");
-      } else {
-        gridContainer.classList.add("no-visual-feedback");
-      }
-    }
+    gridContainer.classList.remove("visual-feedback", "no-visual-feedback");
+    gridContainer.classList.add("challenge-mode");
+    gridContainer.classList.add(
+      gameState.challengeVisualFeedback ? "visual-feedback" : "no-visual-feedback",
+    );
   }
 
-  if (gameState.gameMode === "challenge") {
-    // Challenge mode (active phase)
-    // Hide marble group container
-    if (marbleGroupContainer) marbleGroupContainer.style.display = "none";
-
-    // Show target number container
-    if (targetNumberContainer) targetNumberContainer.style.display = "flex";
-
-    // Show target display
-    if (targetDisplay) targetDisplay.style.display = "flex";
-
-    // Hide challenge button with transition (can't go back to practice mode)
-    if (modeControls) modeControls.classList.add("hidden");
-
-    // Highlight the first empty box (only when visual feedback is enabled)
-    if (gameState.challengeVisualFeedback) {
-      const firstEmptyBox = getFirstEmptyBox();
-      if (firstEmptyBox) {
-        firstEmptyBox.box.classList.add("target-box");
-      }
-    }
-  } else {
-    // Practice mode
-    // Show marble group container
-    if (marbleGroupContainer) marbleGroupContainer.style.display = "flex";
-
-    // Hide target number container
-    if (targetNumberContainer) targetNumberContainer.style.display = "none";
-
-    // Clear target number display
-    if (targetNumber) targetNumber.textContent = "0";
-
-    // Show "Start Challenge!" button
-    if (modeControls) modeControls.classList.remove("hidden");
-
-    // Highlight the first empty box
+  // Highlight the first empty box (only when visual feedback is enabled)
+  if (gameState.challengeVisualFeedback) {
     const firstEmptyBox = getFirstEmptyBox();
     if (firstEmptyBox) {
       firstEmptyBox.box.classList.add("target-box");
@@ -2324,16 +1697,14 @@ function updateModeUI() {
 
   // Update mode indicator icon and label
   if (modeIcon && modeLabel) {
-    if (gameState.gameMode === "practice") {
-      modeIcon.textContent = "🖐️"; // Hand for practice mode
-      modeLabel.textContent = "Practice Mode";
-    } else if (gameState.gameMode === "challenge") {
-      // Show different icon based on difficulty (visual feedback)
-      if (gameState.challengeVisualFeedback) {
-        modeIcon.textContent = "🎯"; // Target for easier challenge
-      } else {
-        modeIcon.textContent = "⚡"; // Lightning for harder challenge
-      }
+    if (gameState.isWarmUp) {
+      modeIcon.textContent = "🌱";
+      modeLabel.textContent = "Warm-up";
+    } else if (gameState.challengeVisualFeedback) {
+      modeIcon.textContent = "🎯"; // Target for easier challenge
+      modeLabel.textContent = "Challenge Mode";
+    } else {
+      modeIcon.textContent = "⚡"; // Lightning for harder challenge
       modeLabel.textContent = "Challenge Mode";
     }
   }
@@ -2376,8 +1747,6 @@ function showGameOver() {
 }
 
 export {
-  createMarblesInGroup,
-  setupDragHandlers,
   setupChallengeHandlers,
   setupChallengeHandlersPrecise,
   updateModeUI,

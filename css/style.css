@@ -52,7 +52,6 @@
 
   /* Transparency values */
   --marble-count-bg: rgba(74, 144, 226, 0.1);
-  --split-second-bg: rgba(231, 76, 60, 0.1);
   --purple-bg-light: rgba(155, 89, 182, 0.1);
 
   /* Opaque feedback colors (calculated to match previous 0.2 opacity over white) */
@@ -112,64 +111,6 @@ body {
   min-height: 0;
   box-shadow: inset 0 -60px 80px -30px var(--health-shadow-color);
   transition: box-shadow 0.5s ease;
-}
-
-.mode-controls {
-  flex-shrink: 0;
-  margin-top: auto;
-  display: flex;
-  justify-content: center;
-  margin-bottom: 15px;
-  position: relative;
-  height: 70px;
-  transition: none; /* No transition when showing */
-  pointer-events: auto;
-}
-
-.mode-controls.hidden {
-  height: 0;
-  transition: height 0.5s ease-out 0.2s; /* Only transition when hiding */
-  pointer-events: none; /* Disable clicks after hiding */
-}
-
-.mode-toggle-btn {
-  padding: 12px 24px;
-  margin-top: 20px;
-  font-size: 18px;
-  font-weight: bold;
-  background: linear-gradient(135deg, var(--purple-medium), var(--purple));
-  color: var(--text-light);
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease-in-out;
-  box-shadow: var(--shadow-sm);
-  transform: translateY(0);
-}
-
-.mode-controls.hidden .mode-toggle-btn {
-  opacity: 0;
-  transition: opacity 0.2s ease-out;
-}
-
-.mode-toggle-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  background: linear-gradient(
-    135deg,
-    var(--purple-light),
-    var(--purple-medium)
-  );
-}
-
-.mode-toggle-btn:disabled {
-  background: var(--disabled-gray);
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.mode-toggle-btn:active:not(:disabled) {
-  transform: translateY(0);
 }
 
 .target-number-container {
@@ -415,8 +356,8 @@ body {
   display: none;
 }
 
-/* Only show hover effect in active game phase (not practice mode) */
-.game-container:not(.practice-mode) .box:not(:has(.marble)):hover {
+/* Hover effect on empty boxes */
+.game-container .box:not(:has(.marble)):hover {
   border-color: var(--primary-blue-bright);
 }
 
@@ -485,26 +426,6 @@ body {
   }
 }
 
-/* Highlight first marble with pulsing glow and white hand icon */
-.first-marble {
-  position: relative;
-  animation: firstMarbleGlow 2s ease-in-out infinite;
-}
-
-.first-marble::before {
-  content: '🖐️';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 1.2em;
-  filter: grayscale(100%) brightness(2);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-  pointer-events: none;
-  z-index: 1;
-  animation: handBounce 2s ease-in-out infinite;
-}
-
 @keyframes handBounce {
   0%, 100% {
     transform: translate(-50%, -50%) scale(1);
@@ -550,90 +471,6 @@ body {
 
 .fading-out {
   animation: fadeOut 0.5s ease-out forwards;
-}
-
-.marble-group-container {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  padding: 5px 0;
-  min-height: 80px;
-}
-
-.marble-group-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: grab;
-}
-
-.marble-group-wrapper:active {
-  cursor: grabbing;
-}
-
-.marble-count-indicator,
-.split-indicator {
-  font-size: 5vw;
-  font-weight: bold;
-  color: var(--primary-blue-light);
-  background-color: var(--marble-count-bg);
-  padding: 5px 15px;
-  border-radius: 5px;
-  border: 2px dashed var(--primary-blue-light);
-  box-sizing: border-box;
-  text-align: center;
-}
-
-.marble-count-indicator {
-  margin-top: 0;
-  min-height: 30px;
-  width: 100%;
-}
-
-.split-indicators-container {
-  display: none;
-  align-items: center;
-  width: 100%;
-}
-
-.split-indicator-second {
-  background-color: var(--split-second-bg);
-  border-color: var(--accent-red);
-  color: var(--accent-red);
-  box-sizing: border-box;
-}
-
-.marble-group {
-  display: flex;
-  gap: calc(2vw + 2px);
-  padding: 5px;
-  margin-bottom: 5px;
-}
-
-.marble-group .marble {
-  cursor: grab;
-  background: radial-gradient(
-    circle at 30% 30%,
-    var(--primary-blue-light),
-    var(--primary-blue-dark)
-  );
-}
-
-.marble-group .marble:active {
-  cursor: grabbing;
-}
-
-.marble-group-wrapper.dragging {
-  cursor: grabbing !important;
-}
-
-.marble-group-wrapper.dragging .marble {
-  pointer-events: none;
-  opacity: 0.4;
-  animation: ghostPulse 1s ease-in-out infinite;
-  cursor: grabbing !important;
 }
 
 .controls {
@@ -965,11 +802,6 @@ button:hover {
     min-width: 100px;
   }
 
-  /* Fix horizontal overflow - reduce marble group gap to match grid spacing */
-  .marble-group {
-    gap: 11px; /* Matches visual gap between marbles in grid (box gap 1px + marble padding 10px) */
-  }
-
   /* Fix horizontal overflow - reduce box size */
   .box {
     width: 7.5vw;
@@ -1047,11 +879,6 @@ button:hover {
     justify-content: flex-end;
   }
 
-  .mode-controls {
-    margin-top: 0;
-    flex-shrink: 1;
-  }
-
   .controls {
     flex-shrink: 1;
   }
@@ -1115,15 +942,6 @@ button:hover {
     gap: 10px;
     padding: 20px;
     overflow-x: visible;
-  }
-
-  .marble-group {
-    gap: 15px;
-  }
-
-  .marble-count-indicator,
-  .split-indicator {
-    font-size: 24px;
   }
 
   .hundred-box,
@@ -1542,7 +1360,7 @@ button:hover {
   animation: marbleBounce 4s ease-in-out infinite;
 }
 
-/* Hide stats badges when in practice mode */
+/* Dimmed stats badges */
 .stats-badge.hidden {
   opacity: 0.3;
   transform: scale(0.9);
@@ -1668,20 +1486,6 @@ button:hover {
   color: var(--purple);
   margin-bottom: 20px;
   font-size: 28px;
-}
-
-.modal-message {
-  font-size: 18px;
-  color: var(--text-dark);
-  margin-bottom: 15px;
-  font-weight: bold;
-}
-
-.modal-submessage {
-  font-size: 16px;
-  color: var(--text-secondary);
-  margin-bottom: 20px;
-  line-height: 1.5;
 }
 
 .modal-stats {
