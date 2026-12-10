@@ -46,7 +46,7 @@
 - [x] Marble count is not being reset on reset game
 - [x] Instructions are not fully visible on mobile.
 - [x] target-box class is not being updated after minigame
-- [ ] Instructions modal not scrollable on small screens
+- [x] Instructions modal not scrollable on small screens
 
 ## Future Enhancements
 

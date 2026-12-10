@@ -370,6 +370,7 @@ function setupDragHandlers() {
 
   // Touch move handler
   document.addEventListener("touchmove", (e) => {
+    if (!isDragging) return; // Leave scrolling alone (e.g. in modals) when not dragging
     if (e.touches.length === 1) {
       const touch = e.touches[0];
       handleDragMove(touch.clientX, touch.clientY);
@@ -846,7 +847,7 @@ function setupChallengeHandlers() {
       const element = document.elementFromPoint(touch.clientX, touch.clientY);
       const box = element?.closest(".box");
       handleDrawMove(box, touch.clientY);
-      e.preventDefault(); // Prevent scrolling while drawing
+      if (isDrawing) e.preventDefault(); // Prevent scrolling only while drawing
     }
   };
 
