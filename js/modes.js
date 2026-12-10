@@ -26,6 +26,16 @@ import { effects } from "./effects.js";
 const MARBLE_STAGGER_DELAY = 30; // ms between each marble in staggered animation
 const MARBLE_PLACEMENT_BUFFER = 50; // ms buffer after last marble placement
 
+// Like setTimeout, but dropped if the game is reset in the meantime, so
+// marbles still dropping in from the old game don't land in (or count
+// toward) the new one
+function laterInThisGame(fn, delay) {
+  const gameId = gameState.gameId;
+  return setTimeout(() => {
+    if (gameState.gameId === gameId) fn();
+  }, delay);
+}
+
 // ============================================
 // Module-level cleanup functions
 // ============================================
@@ -136,6 +146,8 @@ function checkForLevelUpAndDifficultyChange(previousLevel) {
 
 // Add marbles to the grid one by one (mini-game reward)
 function placeMarblesInGrid(marbleCount) {
+  gameState.isPlacingMarbles = true;
+
   // Collect all boxes that need marbles first
   const boxesToFill = [];
   let currentRow = gameState.rows[gameState.currentRowIndex];
@@ -181,6 +193,8 @@ function placeMarblesInGrid(marbleCount) {
 
   // Post-placement cleanup
   const finishPlacement = () => {
+    gameState.isPlacingMarbles = false;
+
     // Ensure there's always at least one regular (non-collapsed) row available
     const hasRegularRow = gameState.rows.some((row) => !row.isCollapsed);
     if (!hasRegularRow) {
@@ -227,7 +241,7 @@ function placeMarblesInGrid(marbleCount) {
 
   // Place marbles with a stagger, checking for collapses after each one
   boxesToFill.forEach((box, index) => {
-    setTimeout(() => {
+    laterInThisGame(() => {
       createAndPlaceMarble(box);
       handleCollapse();
     }, index * MARBLE_STAGGER_DELAY);
@@ -235,7 +249,7 @@ function placeMarblesInGrid(marbleCount) {
 
   // Run cleanup after all marbles are placed
   const totalDelay = boxesToFill.length * MARBLE_STAGGER_DELAY + MARBLE_PLACEMENT_BUFFER;
-  setTimeout(finishPlacement, totalDelay);
+  laterInThisGame(finishPlacement, totalDelay);
 }
 
 // Generate a new target number for draw mode
@@ -277,6 +291,7 @@ function setupChallengeHandlers() {
   // Helper function to start drawing
   function startDrawing(box) {
     if (!gameState.challengeVisualFeedback) return;
+    if (gameState.isPlacingMarbles) return;
     if (!box) return;
 
     // Check if this box has a real marble (ghost marbles don't count)
@@ -332,6 +347,8 @@ function setupChallengeHandlers() {
   // Helper function for draw move and hover preview
   function handleDrawMove(box, clientY) {
     if (!gameState.challengeVisualFeedback) return;
+    // Don't preview over (or clear the ghosts of) marbles still dropping in
+    if (gameState.isPlacingMarbles && !isDrawing) return;
 
     // Only update if the box changed (avoid unnecessary updates on every pixel move)
     if (box === lastHoveredBox) return;
@@ -461,6 +478,7 @@ function setupChallengeHandlersPrecise() {
   // Helper function to handle box click
   function handleBoxClick(box) {
     if (gameState.challengeVisualFeedback) return;
+    if (gameState.isPlacingMarbles) return;
     if (!box) return;
 
     // Get the first empty box
@@ -500,10 +518,11 @@ function setupChallengeHandlersPrecise() {
 
     if (isCorrect) {
       // Correct answer! Show ghost marbles first
+      gameState.isPlacingMarbles = true;
       boxesToFill.forEach((b) => addGhostMarble(b));
 
       // Fill the boxes after a brief delay (ghost marbles will be cleared by fillDrawnBoxes)
-      setTimeout(() => {
+      laterInThisGame(() => {
         fillDrawnBoxes(boxesToFill, true);
       }, 150);
     } else {
@@ -863,6 +882,7 @@ function showMiniGame() {
 
   // Store the correct answer for validation
   modal.dataset.correctAnswer = problem.answer;
+  delete modal.dataset.answered;
 
   // Update problem display
   const problemDisplay = document.getElementById("mini-game-problem");
@@ -1186,6 +1206,11 @@ function validateMiniGameAnswer(boxesFromPreciseMode = null) {
   const container = document.getElementById("mini-grid-container");
   if (!modal || !container) return;
 
+  // One answer per mini-game: a quick second tap or draw while the modal
+  // closes would otherwise place the reward marbles twice
+  if (modal.dataset.answered) return;
+  modal.dataset.answered = "true";
+
   const correctAnswer = parseInt(modal.dataset.correctAnswer);
 
   let drawnBoxes;
@@ -1359,18 +1384,19 @@ function fillDrawnBoxes(boxes, isCorrect) {
     // Pitch climbs with the streak this answer extends
     sound.correct(Math.min(gameState.currentStreak + 1, gameState.streakRequirement));
     gameState.correctAnswers++;
+    gameState.isPlacingMarbles = true;
 
     // Show success feedback (green boxes with ghost marbles still visible)
     boxes.forEach((box) => box.classList.add("feedback-correct"));
 
     // Wait briefly to show green feedback, then start staggering
-    setTimeout(() => {
+    laterInThisGame(() => {
       // Remove green feedback from all boxes before starting animation
       boxes.forEach((box) => box.classList.remove("feedback-correct"));
 
       // Convert ghost marbles to real marbles one by one
       boxes.forEach((box, index) => {
-        setTimeout(() => {
+        laterInThisGame(() => {
           // Clear ghost marble
           const ghost = box.querySelector('.ghost-marble');
           if (ghost) ghost.remove();
@@ -1385,7 +1411,9 @@ function fillDrawnBoxes(boxes, isCorrect) {
 
     // Wait for all marbles to be placed before updating displays
     const totalDelay = 200 + boxes.length * MARBLE_STAGGER_DELAY + MARBLE_PLACEMENT_BUFFER;
-    setTimeout(() => {
+    laterInThisGame(() => {
+        gameState.isPlacingMarbles = false;
+
         // Update displays - check if level changed for animation
         const previousLevel = gameState.currentLevel;
         const { newLevel, leveledUp } = checkForLevelUpAndDifficultyChange(previousLevel);
@@ -1441,7 +1469,7 @@ function fillDrawnBoxes(boxes, isCorrect) {
             targetContainer.classList.add("disabled-for-minigame");
           }
 
-          setTimeout(() => {
+          laterInThisGame(() => {
             showMiniGame();
             counters.incrementMiniGames();
             counters.resetStreak();

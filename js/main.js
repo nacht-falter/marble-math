@@ -15,6 +15,10 @@ const gameState = {
   challengeVisualFeedback: true, // In challenge mode: show ghost marbles and allow adjustments
   classicDrawMode: false, // false = improved (click anywhere), true = classic (must start at first box)
   currentTargetNumber: 0,
+  // True while marbles from an answer or a mini-game are still dropping in.
+  // Their boxes still count as empty until then, so input must wait.
+  isPlacingMarbles: false,
+  gameId: 0, // Bumped on every new game, so timers from the old one can tell
   currentStreak: 0,
   miniGamesUnlocked: 0, // Track how many mini-games have been unlocked
   streakRequirement: GAME_CONFIG.STREAK_TARGET, // Fixed streak requirement for mini-games
@@ -372,6 +376,8 @@ function initGame() {
   gameState.rows = [];
   gameState.currentRowIndex = 0;
   gameState.currentTargetNumber = 0;
+  gameState.isPlacingMarbles = false;
+  gameState.gameId++;
 
   // Reset all counters
   counters.resetMarbles();
