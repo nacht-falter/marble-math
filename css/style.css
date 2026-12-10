@@ -1215,9 +1215,13 @@ button:hover {
 
 /* Streak-specific colors */
 .streak-counter {
+  --heat: 0; /* 0-1, set from JS as the streak builds */
   background: linear-gradient(135deg, var(--yellow-lightest), var(--yellow-light));
   border-color: var(--yellow);
-  box-shadow: 0 3px 8px var(--yellow-shadow);
+  box-shadow:
+    0 3px 8px var(--yellow-shadow),
+    0 0 calc(var(--heat) * 18px) calc(var(--heat) * 3px) rgba(255, 120, 0, calc(var(--heat) * 0.55));
+  transition: box-shadow 0.4s ease;
 }
 
 .streak-counter .stats-badge-number {
@@ -1239,7 +1243,13 @@ button:hover {
 
 /* Icon animations */
 .streak-counter .stats-badge-icon {
-  animation: fireFlicker 1.5s ease-in-out infinite;
+  display: inline-block;
+  animation: fireFlicker calc(1.5s - var(--heat) * 0.9s) ease-in-out infinite;
+  /* `scale` combines with the flicker's `transform` instead of replacing it */
+  scale: calc(1 + var(--heat) * 0.6);
+  transform-origin: 50% 80%;
+  filter: drop-shadow(0 0 calc(var(--heat) * 6px) rgba(255, 100, 0, 0.9));
+  transition: scale 0.4s cubic-bezier(0.3, 1.5, 0.6, 1), filter 0.4s ease;
 }
 
 /* Grid overlay bar - container for lives, mode indicator, etc. */

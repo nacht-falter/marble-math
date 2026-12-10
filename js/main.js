@@ -242,6 +242,11 @@ const display = {
       streakProgressFill.style.width = `${progress}%`;
     }
 
+    // "Heat" (0-1) makes the fire grow and glow as the streak builds
+    if (streakCounter) {
+      streakCounter.style.setProperty("--heat", Math.min(gameState.currentStreak / requirement, 1));
+    }
+
     // Update tooltip values
     const tooltipStreak = document.getElementById("tooltip-streak");
     const tooltipStreakGoal = document.getElementById("tooltip-streak-goal");

@@ -80,6 +80,19 @@ function createAndPlaceMarble(box) {
   return rowData;
 }
 
+// Wrong answer on the main grid: the streak is lost. Losing a streak of a
+// few answers gets its own sound and badge effect, so a streak feels worth keeping.
+const STREAK_LOSS_FEEDBACK_FROM = 3;
+function breakStreak() {
+  if (gameState.currentStreak === 0) return;
+  if (gameState.currentStreak >= STREAK_LOSS_FEEDBACK_FROM) {
+    sound.streakLost();
+    effects.streakLost(document.getElementById("streak-counter"));
+  }
+  counters.resetStreak();
+  display.updateStreak();
+}
+
 // Helper: Update challenge difficulty based on level
 function updateChallengeDifficulty() {
   const currentLevel = gameState.level;
@@ -501,11 +514,7 @@ function setupChallengeHandlersPrecise() {
         boxesToClickedBox.forEach((b) => b.classList.remove("feedback-incorrect"));
       }, 500);
 
-      // Reset streak on wrong answer
-      if (gameState.currentStreak > 0) {
-        counters.resetStreak();
-        display.updateStreak();
-      }
+      breakStreak();
 
       // Lose a life and check for game over
       counters.loseLife();
@@ -1198,7 +1207,7 @@ function validateMiniGameAnswer(boxesFromPreciseMode = null) {
   const modalContent = modal.querySelector(".mini-game-content");
 
   if (isCorrect) {
-    sound.correct();
+    sound.miniGameWon();
     gameState.correctAnswers++;
 
     // Show success feedback (green boxes with ghost marbles still visible)
@@ -1347,7 +1356,8 @@ function validateMiniGameAnswer(boxesFromPreciseMode = null) {
 // Fill drawn boxes with marbles and validate
 function fillDrawnBoxes(boxes, isCorrect) {
   if (isCorrect) {
-    sound.correct();
+    // Pitch climbs with the streak this answer extends
+    sound.correct(Math.min(gameState.currentStreak + 1, gameState.streakRequirement));
     gameState.correctAnswers++;
 
     // Show success feedback (green boxes with ghost marbles still visible)
@@ -1465,11 +1475,7 @@ function fillDrawnBoxes(boxes, isCorrect) {
       boxes.forEach((box) => box.classList.remove("feedback-incorrect"));
     }, 500);
 
-    // Reset streak on wrong answer
-    if (gameState.currentStreak > 0) {
-      counters.resetStreak();
-      display.updateStreak();
-    }
+    breakStreak();
   }
 }
 

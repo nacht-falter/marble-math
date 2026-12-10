@@ -142,6 +142,21 @@ const effects = {
     }, CELEBRATION_DELAY);
   },
 
+  // A streak was lost: the streak badge shakes and briefly loses its colour
+  streakLost(badge) {
+    if (!badge) return;
+    badge.animate(
+      [
+        { filter: "grayscale(0)", transform: "translateX(0)" },
+        { filter: "grayscale(1)", transform: "translateX(-4px)", offset: 0.2 },
+        { filter: "grayscale(1)", transform: "translateX(4px)", offset: 0.4 },
+        { filter: "grayscale(1)", transform: "translateX(-2px)", offset: 0.6 },
+        { filter: "grayscale(0)", transform: "translateX(0)" },
+      ],
+      { duration: reduceMotion() ? 0 : 600, easing: "ease-out" },
+    );
+  },
+
   // New personal record on the game over screen
   record(element) {
     if (!element || reduceMotion()) return;

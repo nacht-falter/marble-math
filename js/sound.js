@@ -100,9 +100,31 @@ const sound = {
     );
   },
 
-  correct() {
-    tone(659.25, { duration: 0.12, volume: 0.35 });
-    tone(880.0, { delay: 0.1, duration: 0.2, volume: 0.35 });
+  // Rises one semitone per answer in the streak (1 = no streak), so a streak
+  // can be heard building; small steps keep it subtle (9 semitones at 10)
+  correct(streakStep = 1) {
+    const semitones = Math.min(Math.max(streakStep, 1), 10) - 1;
+    const shift = Math.pow(2, semitones / 12);
+    tone(659.25 * shift, { duration: 0.12, volume: 0.35 });
+    tone(880.0 * shift, { delay: 0.1, duration: 0.2, volume: 0.35 });
+  },
+
+  // Mini-game solved: a "ta-da" (pickup note, held bright chord, sparkle),
+  // distinct from both a normal correct answer and the hundred's run
+  miniGameWon() {
+    tone(783.99, { duration: 0.1, volume: 0.35 });
+    tone(783.99, { delay: 0.12, duration: 0.1, volume: 0.35 });
+    [1046.5, 1318.51, 1567.98].forEach((f) =>
+      tone(f, { delay: 0.26, duration: 0.9, type: "triangle", volume: 0.25 }),
+    );
+    [2093.0, 2637.02, 3135.96, 4186.01].forEach((f, i) =>
+      tone(f, { delay: 0.3 + i * 0.05, duration: 0.2, volume: 0.1 }),
+    );
+  },
+
+  // A streak of several answers was lost: a short falling fizzle after the "wrong" bonk
+  streakLost() {
+    tone(700, { delay: 0.25, duration: 0.35, volume: 0.25, slideTo: 180 });
   },
 
   // Gentle, not harsh: a soft low "bonk"
