@@ -465,7 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (shareScoreBtn) {
     shareScoreBtn.addEventListener("click", async () => {
       const text = `I placed ${gameState.totalMarbles} marbles and reached level ${gameState.level} in Marble Math!`;
-      const url = window.location.href.replace(/game\.html.*/, "");
+      const url = window.location.href.replace(/(index|game)\.html.*$/, "").replace(/[?#].*$/, "");
 
       if (navigator.share) {
         try {

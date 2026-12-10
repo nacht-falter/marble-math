@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Marble Math - Main Menu</title>
+    <title>Marble Math</title>
     <link rel="stylesheet" href="css/style.css" />
     <meta name="description" content="A math game for children: place marbles in a grid to learn place value and carrying." />
     <meta property="og:title" content="Marble Math" />
@@ -12,33 +12,170 @@
   </head>
   <body>
     <div class="game-container">
-      <!-- Main menu -->
-      <div class="main-menu-page">
-        <div class="main-menu-container">
-          <div class="main-menu-logo">
-            <div class="menu-marbles">
-              <div class="menu-marble menu-marble-1"></div>
-              <div class="menu-marble menu-marble-2"></div>
-              <div class="menu-marble menu-marble-3"></div>
-            </div>
-            <h1 class="main-menu-title">Marble Math</h1>
+      <!-- Stats bar with level and streak -->
+      <div class="stats-bar">
+        <!-- Level display -->
+        <div class="stats-badge level-display" id="level-display">
+          <div class="stats-badge-content">
+            <span class="stats-badge-icon">⭐</span>
+            <span id="level-number" class="stats-badge-number">1</span>
+            <span class="stats-badge-secondary" id="level-score-progress">0/30</span>
           </div>
-          <div class="main-menu-buttons">
-            <a href="game.html" class="main-menu-primary-btn">Start Game</a>
-            <button class="main-menu-secondary-btn" id="menu-instructions-btn">How to Play</button>
+          <div class="stats-badge-progress-container">
+            <div class="stats-badge-progress-fill" id="level-progress-bar-fill"></div>
           </div>
-          <div class="menu-high-scores" id="menu-high-scores" style="display: none;">
-            <div class="menu-high-score-item">
-              <span class="menu-high-score-label">Most Marbles</span>
-              <span class="menu-high-score-value" id="menu-best-score">0</span>
+          <div class="custom-tooltip">
+            <div class="tooltip-header">Level <span id="tooltip-level">1</span></div>
+            <div class="tooltip-body">
+              Next level after <span id="tooltip-score-needed">30</span> more marbles
+              <div class="tooltip-progress-container">
+                <div class="tooltip-progress-fill" id="tooltip-level-progress"></div>
+              </div>
+              <div class="tooltip-progress-text"><span id="tooltip-score">0</span> / <span id="tooltip-score-needed-2">30</span></div>
             </div>
-            <div class="menu-high-score-item">
-              <span class="menu-high-score-label">Highest Level</span>
-              <span class="menu-high-score-value" id="menu-highest-level">1</span>
+          </div>
+        </div>
+
+        <!-- Marble count -->
+        <div class="stats-badge marble-count" id="marble-count-badge">
+          <div class="stats-badge-content">
+            <span class="stats-badge-icon">🔵</span>
+            <span id="marble-count-number" class="stats-badge-number">0</span>
+          </div>
+          <div class="stats-badge-progress-container">
+            <div class="stats-badge-progress-fill" id="marble-count-progress-fill"></div>
+          </div>
+          <div class="custom-tooltip">
+            <div class="tooltip-header">Total Marbles</div>
+            <div class="tooltip-body">
+              Next milestone at <span id="tooltip-next-collapse">100</span>
+              <div class="tooltip-progress-container">
+                <div class="tooltip-progress-fill" id="tooltip-marble-progress"></div>
+              </div>
+              <div class="tooltip-progress-text"><span id="tooltip-marble-count">0</span> / <span id="tooltip-next-collapse-2">100</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Streak counter -->
+        <div class="stats-badge streak-counter" id="streak-counter">
+          <div class="stats-badge-content">
+            <span class="stats-badge-icon">🔥</span>
+            <span id="streak-number" class="stats-badge-number">0</span>
+            <span id="streak-target" class="stats-badge-secondary">/10</span>
+          </div>
+          <div class="stats-badge-progress-container">
+            <div class="stats-badge-progress-fill" id="streak-progress-bar-fill"></div>
+          </div>
+          <div class="custom-tooltip">
+            <div class="tooltip-header">Streak</div>
+            <div class="tooltip-body">
+              Next Streak Challenge at <span id="tooltip-streak-goal">10</span>
+              <div class="tooltip-progress-container">
+                <div class="tooltip-progress-fill" id="tooltip-streak-progress"></div>
+              </div>
+              <div class="tooltip-progress-text"><span id="tooltip-streak">0</span> / <span id="tooltip-streak-goal-2">10</span></div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Grid overlay bar (lives, mode indicator, etc.) -->
+      <div class="grid-overlay-bar">
+        <div class="mode-indicator" id="mode-indicator">
+          <span class="mode-icon" id="mode-icon">🐣</span>
+          <span class="mode-label" id="mode-label">Warm-up</span>
+        </div>
+        <div class="lives-display" id="lives-display">
+          <span class="heart alive">❤️</span>
+          <span class="heart alive">❤️</span>
+          <span class="heart alive">❤️</span>
+          <span class="heart alive">❤️</span>
+          <span class="heart alive">❤️</span>
+        </div>
+      </div>
+
+      <div class="grid-container" id="grid-container">
+        <!-- Rows will be added dynamically here -->
+      </div>
+
+
+      <div class="target-number-container">
+        <div class="target-number-display" id="target-number-display">
+          <span class="target-plus">+</span>
+          <span id="target-number" class="target-number">0</span>
+          <div class="marble marble-icon"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="reset-btn">Reset Game</button>
+        <button id="instructions-btn">How to Play</button>
+        <button id="sound-btn" class="sound-btn" aria-pressed="true" aria-label="Sound" title="Sound on/off"></button>
+      </div>
+
+      <!-- Mini-game modal -->
+      <div id="mini-game-modal" class="modal" style="display: none">
+        <div class="modal-background"></div>
+        <div class="mini-game-content">
+          <h2 id="mini-game-title"><span class="fire-emoji">🔥</span> Streak Challenge!</h2>
+          <h3 class="mini-game-problem" id="mini-game-problem">5 + 3</h3>
+          <div id="mini-grid-container" class="mini-grid-container">
+            <!-- Mini-grid will be created here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over modal -->
+      <div id="game-over-modal" class="modal" style="display: none">
+        <div class="modal-background"></div>
+        <div class="modal-content game-over-content">
+          <p class="game-over-kicker">Game over</p>
+          <h2 class="game-over-title" id="game-over-title">Well played!</h2>
+          <div class="game-over-score">
+            <span class="game-over-score-value" id="final-score">0</span>
+            <span class="game-over-score-label">marbles</span>
+          </div>
+          <div class="game-over-stats">
+            <div class="game-over-stat">
+              <span class="game-over-stat-icon">⭐</span>
+              <span class="game-over-stat-value" id="final-level">1</span>
+              <span class="game-over-stat-label">Level</span>
+            </div>
+            <div class="game-over-stat">
+              <span class="game-over-stat-icon">✅</span>
+              <span class="game-over-stat-value" id="final-correct">0</span>
+              <span class="game-over-stat-label">Correct</span>
+            </div>
+            <div class="game-over-stat">
+              <span class="game-over-stat-icon">🔥</span>
+              <span class="game-over-stat-value" id="final-minigames">0</span>
+              <span class="game-over-stat-label">Mini-games</span>
+            </div>
+          </div>
+          <p class="game-over-best" id="game-over-best"></p>
+          <div class="modal-buttons">
+            <button class="modal-primary-btn" id="play-again-btn">Play Again</button>
+            <button class="modal-secondary-btn" id="share-score-btn">Share</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode change instruction modal -->
+      <div id="mode-change-modal" class="modal" style="display: none">
+        <div class="modal-background"></div>
+        <div class="modal-content mode-change-content">
+          <h2 id="mode-change-title">🎯 Challenge Mode</h2>
+          <div id="mode-change-instruction" class="mode-instruction">
+            <!-- Mode-specific instruction will be inserted here -->
+          </div>
+          <div class="modal-buttons">
+            <button class="modal-primary-btn" id="mode-change-continue-btn">Got it!</button>
+          </div>
+        </div>
+      </div>
+
+
     </div>
 
     <!-- Instructions modal -->
@@ -49,71 +186,36 @@
           <h2>How to Play</h2>
 	  <div class="instructions-content">
 	    <p>
-	      <strong>🎯 Goal:</strong> Place the required number of marbles by clicking on the correct box.
-	      Early levels show ghost marble previews as you hover, and you can adjust your answer before releasing.
-	      Every marble you place counts, and correct answers build your streak!
+	      <strong>🎯 Add marbles:</strong> The number below the board shows how many marbles to add.
+	      Tap the box where your marbles should end, counting on from the first empty box.
+	      Ghost marbles show your answer first, and you can drag to change it before letting go.
 	    </p>
 	    <p>
-	      <strong>🌱 Warm-up:</strong> On level 1, mistakes don't cost hearts, so you can get the hang of it.
-	      From level 2, every mistake costs a heart.
+	      <strong>🔟 Tens, hundreds, thousands:</strong> Ten marbles fill a row. Ten full rows turn into
+	      a hundred bar, and ten hundreds turn into a thousand.
 	    </p>
 	    <p>
-	      <strong>⚡ Higher Levels:</strong> As you level up, the challenge gets harder. From level 10, ghost marble
-	      previews disappear—you'll need to count precisely and click the exact target box on your first try!
+	      <strong>❤️ Hearts:</strong> You have five hearts. A wrong answer costs one, and the game ends
+	      when they're all gone. 🐣 On level 1 you're warming up: mistakes don't cost hearts yet.
 	    </p>
 	    <p>
-	      <strong>🔥 Streak:</strong> Get 10 answers right in a row to unlock a bonus mini-game. Solve its math
-	      challenge to win extra marbles and a heart back.
+	      <strong>🔥 Streak:</strong> Get 10 answers right in a row to unlock a mini-game. Solve its
+	      math problem the same way, by tapping the box for the answer: you win that many extra marbles and a heart
+	      back. A wrong answer there costs nothing.
 	    </p>
 	    <p>
-	      <strong>⭐ Level Up:</strong> Place more marbles to level up. As you advance, targets grow larger and the
-	      difficulty increases!
+	      <strong>⭐ Levels:</strong> Every marble you place counts towards the next level. Higher levels
+	      bring bigger numbers, and the mini-games add subtraction (level 4), multiplication (level 7)
+	      and division (level 10).
+	    </p>
+	    <p>
+	      <strong>⚡ Level 10 and up:</strong> No more ghost marbles. Count carefully and tap the exact
+	      box on your first try!
 	    </p>
 	  </div>
       </div>
     </div>
 
-    <script type="module">
-      import { getHighScores } from './js/highscores.js';
-
-      document.addEventListener('DOMContentLoaded', () => {
-        // Load and display high scores
-        const highScores = getHighScores();
-        const menuHighScores = document.getElementById('menu-high-scores');
-        const menuBestScore = document.getElementById('menu-best-score');
-        const menuHighestLevel = document.getElementById('menu-highest-level');
-
-        // Only show high scores if player has played before
-        if (highScores.totalGamesPlayed > 0) {
-          menuHighScores.style.display = 'flex';
-          if (menuBestScore) menuBestScore.textContent = highScores.bestScore;
-          if (menuHighestLevel) menuHighestLevel.textContent = highScores.highestLevel;
-        }
-      });
-
-      // Setup instructions modal
-      const instructionsBtn = document.getElementById("menu-instructions-btn");
-      const instructionsModal = document.getElementById("instructions-modal");
-      const instructionsCloseBtn = document.getElementById("instructions-close-btn");
-
-      if (instructionsBtn && instructionsModal) {
-        instructionsBtn.addEventListener("click", () => {
-          instructionsModal.style.display = "flex";
-        });
-
-        if (instructionsCloseBtn) {
-          instructionsCloseBtn.addEventListener("click", () => {
-            instructionsModal.style.display = "none";
-          });
-        }
-
-        const modalBackground = instructionsModal.querySelector(".modal-background");
-        if (modalBackground) {
-          modalBackground.addEventListener("click", () => {
-            instructionsModal.style.display = "none";
-          });
-        }
-      }
-    </script>
+    <script type="module" src="./js/main.js"></script>
   </body>
 </html>

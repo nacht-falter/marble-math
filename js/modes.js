@@ -1655,9 +1655,9 @@ function showModeChangeInstructions(mode) {
   if (!modal || !title || !instructionContainer || !continueBtn) return;
 
   if (mode === "warmup") {
-    title.textContent = "🌱 Warm-up";
+    title.textContent = "🐣 Warm-up";
     instructionContainer.innerHTML = `
-      <p>Draw marbles to match the target. Build streaks to unlock mini-games!</p>
+      <p>Add the correct number of marbles to the board. Build streaks to unlock mini-games!</p>
       <p>Mistakes don't cost hearts until you reach level 2.</p>
     `;
   } else if (mode === "warmup-over") {
@@ -1735,7 +1735,7 @@ function updateModeUI() {
   // Update mode indicator icon and label
   if (modeIcon && modeLabel) {
     if (gameState.isWarmUp) {
-      modeIcon.textContent = "🌱";
+      modeIcon.textContent = "🐣";
       modeLabel.textContent = "Warm-up";
     } else if (gameState.challengeVisualFeedback) {
       modeIcon.textContent = "🎯"; // Target for easier challenge
