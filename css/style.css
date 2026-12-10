@@ -617,6 +617,9 @@ button:hover {
   }
 
   .game-container {
+    /* Without an explicit width, auto margins in the body's flex column
+       shrink the container to its content instead of max-width */
+    width: 100%;
     max-width: 100%;
     margin: 0 auto;
     padding: 15px;
@@ -707,6 +710,9 @@ button:hover {
   }
 
   .game-container {
+    /* Without an explicit width, auto margins in the body's flex column
+       shrink the container to its content instead of max-width */
+    width: 100%;
     max-width: 800px;
     margin: 0 auto;
     padding: 30px;
