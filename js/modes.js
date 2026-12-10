@@ -18,6 +18,7 @@ import {
 
 import { GAME_CONFIG } from "./config.js";
 import { sound } from "./sound.js";
+import { effects } from "./effects.js";
 
 // ============================================
 // Animation constants
@@ -48,12 +49,6 @@ function createAndPlaceMarble(box) {
   counters.addScore(streakMultiplier);
   newMarble.textContent = gameState.totalMarbles;
 
-  const total = gameState.totalMarbles;
-  if (total % 1000 === 0) sound.thousand();
-  else if (total % 100 === 0) sound.hundred();
-  else if (total % 10 === 0) sound.ten();
-  else sound.marble((total - 1) % 10);
-
   // Get current row for color
   const rowElement = box.parentElement;
   const rowData = gameState.rows.find(
@@ -68,6 +63,20 @@ function createAndPlaceMarble(box) {
 
   if (rowData) {
     rowData.marbleCount++;
+  }
+
+  // Pop for each marble; a ten, hundred or thousand gets its own sound.
+  // (Hundred and thousand effects run from handleCollapse, on the new bar.)
+  const total = gameState.totalMarbles;
+  if (total % 1000 === 0) {
+    sound.thousand();
+  } else if (total % 100 === 0) {
+    sound.hundred();
+  } else if (total % 10 === 0) {
+    sound.ten();
+    effects.ten(rowElement);
+  } else {
+    sound.marble((total - 1) % 10);
   }
 
   return rowData;
@@ -607,7 +616,8 @@ function handleCollapse() {
     });
 
     // Collapse hundred-boxes into thousand row
-    collapseToThousand(gameState.totalMarbles);
+    const thousandRow = collapseToThousand(gameState.totalMarbles);
+    effects.thousand(thousandRow.element.querySelector(".thousand-box"));
 
     // Reset row index
     gameState.currentRowIndex = gameState.rows.length;
@@ -628,7 +638,8 @@ function handleCollapse() {
     return gameState.rows[gameState.currentRowIndex];
   } else if (gameState.totalMarbles % 100 === 0 && gameState.totalMarbles > 0) {
     // Collapse rows
-    collapseToHundred(gameState.totalMarbles);
+    const hundredRow = collapseToHundred(gameState.totalMarbles);
+    effects.hundred(hundredRow.element.querySelector(".hundred-box"));
 
     // Reset row index
     gameState.currentRowIndex = gameState.rows.length;

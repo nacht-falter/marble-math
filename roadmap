@@ -63,5 +63,5 @@
 - [ ] Add tutorial/guided mode for new players with highlights and prompts
 
 ### Polish
-- [ ] Add particle effects for collapse animations
+- [x] Add particle effects for collapse animations
 - [ ] Add stats tracking (total marbles placed, total mini-games completed, accuracy percentage, etc.)

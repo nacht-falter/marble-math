@@ -426,25 +426,6 @@ body {
   }
 }
 
-@keyframes handBounce {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.15);
-  }
-}
-
-@keyframes firstMarbleGlow {
-  0%,
-  100% {
-    box-shadow: var(--shadow-marble), 0 0 0 0 rgba(74, 144, 226, 0.7);
-  }
-  50% {
-    box-shadow: var(--shadow-marble), 0 0 8px 4px rgba(74, 144, 226, 0.5);
-  }
-}
-
 /* Fade in animation for new rows */
 @keyframes fadeIn {
   0% {
@@ -2080,4 +2061,40 @@ button:hover {
   .high-score-grid {
     gap: 8px;
   }
+}
+
+/* ============================================
+   Collapse celebration effects (js/effects.js)
+   ============================================ */
+.effects-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 900; /* above the game, below modals */
+}
+
+.effect-particle {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+.effect-label {
+  position: absolute;
+  font-weight: 800;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  -webkit-text-stroke: 1px white;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.effect-label-hundred {
+  font-size: 2.5rem;
+  color: var(--primary-blue-dark);
+}
+
+.effect-label-thousand {
+  font-size: 3.5rem;
+  color: var(--purple);
 }

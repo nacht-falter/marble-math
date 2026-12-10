@@ -225,6 +225,8 @@ function collapseToThousand(thousandValue) {
   } else {
     gridContainer.appendChild(thousandRow.element);
   }
+
+  return thousandRow;
 }
 
 // Collapse all regular rows into a single hundred row
@@ -283,6 +285,8 @@ function collapseToHundred(hundredValue) {
   } else {
     gridContainer.appendChild(collapsedRow.element);
   }
+
+  return collapsedRow;
 }
 
 // Create a collapsed row representing 100
