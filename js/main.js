@@ -21,13 +21,18 @@ const gameState = {
   maxLives: GAME_CONFIG.MAX_LIVES,
   currentLives: GAME_CONFIG.MAX_LIVES,
   currentLevel: 1, // Track player level based on score
-  score: 0, // Score earned in active mode (marbles × streak multiplier)
-  // Calculate level based on score (scaling: 100, 200, 300, 400, ...)
+  correctAnswers: 0, // Correct answers this game (main grid and mini-games)
+  // The score is simply the number of marbles placed: one point per marble,
+  // so a child can see where it comes from
+  get score() {
+    return this.totalMarbles;
+  },
+  // Calculate level based on score
   get level() {
-    // Each level requires LEVEL_SCORE_BASE more points than the last
-    // Level 1: 0-99, Level 2: 100-299, Level 3: 300-599, etc.
+    // Each level step needs LEVEL_MARBLES_BASE more marbles than the last
+    // Level 1: 0-29, Level 2: 30-89, Level 3: 90-179, etc.
     // Formula: level = floor((sqrt(1 + 8*score/BASE) - 1) / 2) + 1
-    return Math.floor((Math.sqrt(1 + 8 * this.score / GAME_CONFIG.LEVEL_SCORE_BASE) - 1) / 2) + 1;
+    return Math.floor((Math.sqrt(1 + 8 * this.score / GAME_CONFIG.LEVEL_MARBLES_BASE) - 1) / 2) + 1;
   },
   // Warm-up: mistakes don't cost hearts until WARM_UP_UNTIL_LEVEL
   get isWarmUp() {
@@ -36,7 +41,7 @@ const gameState = {
   // Calculate total score needed for a given level
   getScoreForLevel(level) {
     // Sum of arithmetic sequence: n * (n - 1) / 2 * BASE
-    return (level - 1) * level / 2 * GAME_CONFIG.LEVEL_SCORE_BASE;
+    return (level - 1) * level / 2 * GAME_CONFIG.LEVEL_MARBLES_BASE;
   },
   // Calculate score needed for next level
   get scoreForNextLevel() {
@@ -74,6 +79,7 @@ const counters = {
 
   resetMarbles() {
     gameState.totalMarbles = 0;
+    gameState.currentLevel = 1;
   },
 
   // Streak counter operations
@@ -83,16 +89,6 @@ const counters = {
 
   resetStreak() {
     gameState.currentStreak = 0;
-  },
-
-  // Score/Level operations
-  addScore(points) {
-    gameState.score += points;
-  },
-
-  resetScore() {
-    gameState.score = 0;
-    gameState.currentLevel = 1;
   },
 
   // Mini-game unlock operations
@@ -205,7 +201,7 @@ const display = {
 
     if (tooltipLevel) tooltipLevel.textContent = gameState.level;
     if (tooltipScore) tooltipScore.textContent = pointsInCurrentLevel;
-    if (tooltipScoreNeeded) tooltipScoreNeeded.textContent = pointsNeededForNextLevel;
+    if (tooltipScoreNeeded) tooltipScoreNeeded.textContent = pointsNeededForNextLevel - pointsInCurrentLevel;
     if (tooltipScoreNeeded2) tooltipScoreNeeded2.textContent = pointsNeededForNextLevel;
     if (tooltipLevelProgress) {
       const progress = (pointsInCurrentLevel / pointsNeededForNextLevel) * 100;
@@ -375,7 +371,7 @@ function initGame() {
   // Reset all counters
   counters.resetMarbles();
   counters.resetStreak();
-  counters.resetScore();
+  gameState.correctAnswers = 0;
   counters.resetMiniGames();
   counters.resetLives();
 
@@ -456,7 +452,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const shareScoreBtn = document.getElementById("share-score-btn");
   if (shareScoreBtn) {
     shareScoreBtn.addEventListener("click", async () => {
-      const text = `I just scored ${gameState.score} points and reached level ${gameState.level} in Marble Math!`;
+      const text = `I placed ${gameState.totalMarbles} marbles and reached level ${gameState.level} in Marble Math!`;
       const url = window.location.href.replace(/game\.html.*/, "");
 
       if (navigator.share) {

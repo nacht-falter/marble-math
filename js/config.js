@@ -2,8 +2,9 @@
 export const GAME_CONFIG = {
   STREAK_TARGET: 10, // Correct answers needed to unlock mini-game
   MAX_LIVES: 5, // Maximum hearts player can have
-  LEVEL_SCORE_BASE: 100, // Each level requires 100 more points than the last increment
-  // Level 1: 0-99, Level 2: 100-299, Level 3: 300-599, Level 4: 600-999, etc.
+  LEVEL_MARBLES_BASE: 30, // Each level needs 30 more marbles than the step before
+  // Level 1: 0-29 marbles, Level 2: 30-89, Level 3: 90-179, Level 4: 180-299, etc.
+  // Tuned by simulation to roughly match the old pace (marbles x streak, base 100)
 
   // Challenge mode difficulty settings by level
   // Allows for future expansion with additional difficulty parameters

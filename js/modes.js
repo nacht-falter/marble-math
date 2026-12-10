@@ -43,11 +43,8 @@ function createAndPlaceMarble(box) {
   newMarble.className = "marble marble-drop";
   newMarble.addEventListener("animationend", () => newMarble.classList.remove("marble-drop"), { once: true });
 
-  // Track marbles placed in challenge mode for level calculation
-  // Multiply by current streak (minimum 1x)
+  // Each marble is one point (the score is the marble count)
   counters.incrementMarbles();
-  const streakMultiplier = Math.max(1, gameState.currentStreak);
-  counters.addScore(streakMultiplier);
   newMarble.textContent = gameState.totalMarbles;
 
   // Get current row for color
@@ -1202,6 +1199,7 @@ function validateMiniGameAnswer(boxesFromPreciseMode = null) {
 
   if (isCorrect) {
     sound.correct();
+    gameState.correctAnswers++;
 
     // Show success feedback (green boxes with ghost marbles still visible)
     drawnBoxes.forEach((box) => {
@@ -1350,6 +1348,7 @@ function validateMiniGameAnswer(boxesFromPreciseMode = null) {
 function fillDrawnBoxes(boxes, isCorrect) {
   if (isCorrect) {
     sound.correct();
+    gameState.correctAnswers++;
 
     // Show success feedback (green boxes with ghost marbles still visible)
     boxes.forEach((box) => box.classList.add("feedback-correct"));
@@ -1812,7 +1811,7 @@ function showGameOver() {
 
   // Stats
   document.getElementById("final-level").textContent = level;
-  document.getElementById("final-marbles").textContent = gameState.totalMarbles;
+  document.getElementById("final-correct").textContent = gameState.correctAnswers;
   document.getElementById("final-minigames").textContent = gameState.miniGamesUnlocked;
 
   // One line comparing with the personal best
@@ -1821,7 +1820,7 @@ function showGameOver() {
   let isClose = false;
   if (newRecord) {
     bestText = score > previous.bestScore
-      ? `Your previous best was ${previous.bestScore} points.`
+      ? `Your previous best was ${previous.bestScore} marbles.`
       : "You reached your highest level yet!";
   } else if (isFirstGame) {
     bestText = "Your first game! Can you beat it next time?";
@@ -1831,10 +1830,10 @@ function showGameOver() {
       bestText = "You matched your best score!";
       isClose = true;
     } else if (gap <= Math.max(20, highScores.bestScore * 0.2)) {
-      bestText = `So close! Only ${gap} points to beat your best.`;
+      bestText = `So close! Only ${gap} more marbles to beat your best.`;
       isClose = true;
     } else {
-      bestText = `Your best: ${highScores.bestScore} points (level ${highScores.highestLevel}).`;
+      bestText = `Your best: ${highScores.bestScore} marbles (level ${highScores.highestLevel}).`;
     }
   }
   bestEl.textContent = bestText;

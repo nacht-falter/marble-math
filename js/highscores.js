@@ -1,6 +1,7 @@
 // High score tracking using localStorage
 
-const STORAGE_KEY = 'marblemath_highscores';
+// v2: the score became the marble count; v1 bests (marbles x streak) aren't comparable
+const STORAGE_KEY = 'marblemath_highscores_v2';
 
 // Initialize or get high scores from localStorage
 function getHighScores() {

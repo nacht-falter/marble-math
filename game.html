@@ -19,7 +19,7 @@
           <div class="stats-badge-content">
             <span class="stats-badge-icon">⭐</span>
             <span id="level-number" class="stats-badge-number">1</span>
-            <span class="stats-badge-secondary" id="level-score-progress">0/100</span>
+            <span class="stats-badge-secondary" id="level-score-progress">0/30</span>
           </div>
           <div class="stats-badge-progress-container">
             <div class="stats-badge-progress-fill" id="level-progress-bar-fill"></div>
@@ -27,11 +27,11 @@
           <div class="custom-tooltip">
             <div class="tooltip-header">Level <span id="tooltip-level">1</span></div>
             <div class="tooltip-body">
-              Next level at <span id="tooltip-score-needed">100</span> points
+              Next level after <span id="tooltip-score-needed">30</span> more marbles
               <div class="tooltip-progress-container">
                 <div class="tooltip-progress-fill" id="tooltip-level-progress"></div>
               </div>
-              <div class="tooltip-progress-text"><span id="tooltip-score">0</span> / <span id="tooltip-score-needed-2">100</span></div>
+              <div class="tooltip-progress-text"><span id="tooltip-score">0</span> / <span id="tooltip-score-needed-2">30</span></div>
             </div>
           </div>
         </div>
@@ -134,7 +134,7 @@
           <h2 class="game-over-title" id="game-over-title">Well played!</h2>
           <div class="game-over-score">
             <span class="game-over-score-value" id="final-score">0</span>
-            <span class="game-over-score-label">points</span>
+            <span class="game-over-score-label">marbles</span>
           </div>
           <div class="game-over-stats">
             <div class="game-over-stat">
@@ -143,9 +143,9 @@
               <span class="game-over-stat-label">Level</span>
             </div>
             <div class="game-over-stat">
-              <span class="game-over-stat-icon">🔵</span>
-              <span class="game-over-stat-value" id="final-marbles">0</span>
-              <span class="game-over-stat-label">Marbles</span>
+              <span class="game-over-stat-icon">✅</span>
+              <span class="game-over-stat-value" id="final-correct">0</span>
+              <span class="game-over-stat-label">Correct</span>
             </div>
             <div class="game-over-stat">
               <span class="game-over-stat-icon">🔥</span>
@@ -188,7 +188,7 @@
 	    <p>
 	      <strong>🎯 Goal:</strong> Place the required number of marbles by clicking on the correct box.
 	      Early levels show ghost marble previews as you hover, and you can adjust your answer before releasing.
-	      Accurate answers build your streak and earn points!
+	      Every marble you place counts, and correct answers build your streak!
 	    </p>
 	    <p>
 	      <strong>🌱 Warm-up:</strong> On level 1, mistakes don't cost hearts, so you can get the hang of it.
@@ -199,12 +199,12 @@
 	      previews disappear—you'll need to count precisely and click the exact target box on your first try!
 	    </p>
 	    <p>
-	      <strong>🔥 Streak:</strong> Maintain your streak to unlock bonus mini-games with math challenges that award
-	      extra marbles. The higher your streak, the more points each marble is worth.
+	      <strong>🔥 Streak:</strong> Get 10 answers right in a row to unlock a bonus mini-game. Solve its math
+	      challenge to win extra marbles and a heart back.
 	    </p>
 	    <p>
-	      <strong>⭐ Level Up:</strong> Earn points to level up. As you advance, targets grow larger and the difficulty
-	      increases!
+	      <strong>⭐ Level Up:</strong> Place more marbles to level up. As you advance, targets grow larger and the
+	      difficulty increases!
 	    </p>
 	  </div>
       </div>
