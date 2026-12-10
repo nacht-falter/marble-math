@@ -1472,11 +1472,12 @@ button:hover {
 .mini-game-content {
   position: relative;
   z-index: 1;
-  background: linear-gradient(135deg, var(--purple-lightest) 0%, var(--purple-dark) 100%);
+  /* A soft card in the board's style, tinted purple for the bonus round */
+  background: linear-gradient(160deg, #ffffff 0%, var(--purple-lightest) 100%);
   padding: 30px;
-  border-radius: 16px;
-  border: 3px solid var(--purple-medium);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  border-radius: 24px;
+  border: 2px solid var(--purple-lighter);
+  box-shadow: 0 10px 32px rgba(108, 52, 131, 0.25);
   max-width: 90vw;
   text-align: center;
   transition: box-shadow 0.3s ease-out;
@@ -1525,6 +1526,7 @@ button:hover {
 
 .mini-game-content h2 {
   margin: 0.5rem 0;
+  color: var(--purple-dark);
 }
 
 .fire-emoji {
@@ -1546,12 +1548,14 @@ button:hover {
 .mini-game-problem {
   font-size: 2.5rem;
   font-weight: bold;
-  color: var(--purple);
+  color: var(--purple-dark);
   margin-top: 1rem;
-  background-color: var(--purple-lightest);
-  padding: 10px 20px;
-  border-radius: 5px;
-  border: 2px solid var(--purple);
+  /* A purple pill, like the blue target pill on the board */
+  background: linear-gradient(135deg, var(--purple-lightest), var(--purple-lighter));
+  padding: 8px 28px;
+  border-radius: 999px;
+  border: 2px solid var(--purple-light);
+  box-shadow: 0 3px 8px var(--purple-shadow);
   display: inline-block;
 }
 
@@ -1560,6 +1564,11 @@ button:hover {
   flex-direction: column;
   gap: 5px;
   margin-top: 1rem;
+  padding: 5px;
+  /* The same tray as the main board */
+  background: linear-gradient(to bottom, var(--tray-top), var(--tray-bottom));
+  border-radius: 16px;
+  box-shadow: inset 0 1px 4px rgba(46, 92, 138, 0.1);
   user-select: none;
 }
 
@@ -1574,15 +1583,10 @@ button:hover {
   width: 7vw;
   height: 7vw;
   flex-shrink: 0;
-  border: 2px solid var(--text-primary);
-  border-radius: 5px;
-  background-color: var(--bg-container);
+  /* Border, corners, hollow and transitions come from .box */
   display: flex;
   align-items: center;
   justify-content: center;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
   position: relative;
   overflow: hidden;
   animation: boxAppear 0.3s ease-out backwards;
@@ -1618,19 +1622,6 @@ button:hover {
 
 .mini-grid-container.no-visual-feedback .mini-box:not(.filled) {
   cursor: crosshair;
-}
-
-.mini-box.filled {
-  background: radial-gradient(
-    circle at 30% 30%,
-    var(--primary-blue-light),
-    var(--primary-blue-dark)
-  );
-  box-shadow: var(--shadow-marble);
-}
-
-.mini-box:hover {
-  border-color: var(--primary-blue-bright);
 }
 
 /* Responsive adjustments */
@@ -1669,8 +1660,7 @@ button:hover {
     max-width: none;
     width: 100%;
     padding: 12px 6px;
-    border-radius: 8px;
-    border-width: 2px;
+    border-radius: 16px;
   }
 
   .mini-grid-container,
