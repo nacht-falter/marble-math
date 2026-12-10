@@ -17,6 +17,7 @@ import {
 } from "./grid.js";
 
 import { GAME_CONFIG } from "./config.js";
+import { sound } from "./sound.js";
 
 // ============================================
 // Animation constants
@@ -46,6 +47,12 @@ function createAndPlaceMarble(box) {
   const streakMultiplier = Math.max(1, gameState.currentStreak);
   counters.addScore(streakMultiplier);
   newMarble.textContent = gameState.totalMarbles;
+
+  const total = gameState.totalMarbles;
+  if (total % 1000 === 0) sound.thousand();
+  else if (total % 100 === 0) sound.hundred();
+  else if (total % 10 === 0) sound.ten();
+  else sound.marble((total - 1) % 10);
 
   // Get current row for color
   const rowElement = box.parentElement;
@@ -81,6 +88,8 @@ function checkForLevelUpAndDifficultyChange(previousLevel) {
 
   // Update challenge difficulty if level changed
   if (leveledUp) {
+    sound.levelUp();
+
     // Leaving the warm-up: from now on mistakes cost hearts
     if (previousLevel < GAME_CONFIG.WARM_UP_UNTIL_LEVEL && newLevel >= GAME_CONFIG.WARM_UP_UNTIL_LEVEL) {
       updateModeUI();
@@ -479,6 +488,7 @@ function setupChallengeHandlersPrecise() {
       }, 150);
     } else {
       // Incorrect answer - show error feedback on all boxes from first empty to clicked box
+      sound.wrong();
       boxesToClickedBox.forEach((b) => b.classList.add("feedback-incorrect"));
       setTimeout(() => {
         boxesToClickedBox.forEach((b) => b.classList.remove("feedback-incorrect"));
@@ -823,6 +833,8 @@ function generateMathProblem(level) {
 function showMiniGame() {
   const modal = document.getElementById("mini-game-modal");
   if (!modal) return;
+
+  sound.miniGame();
 
   // Clear any ghost marbles from main grid
   clearAllGhostMarbles();
@@ -1177,6 +1189,8 @@ function validateMiniGameAnswer(boxesFromPreciseMode = null) {
   const modalContent = modal.querySelector(".mini-game-content");
 
   if (isCorrect) {
+    sound.correct();
+
     // Show success feedback (green boxes with ghost marbles still visible)
     drawnBoxes.forEach((box) => {
       box.classList.remove("target-box", "feedback-incorrect", "feedback-preview");
@@ -1259,6 +1273,8 @@ function validateMiniGameAnswer(boxesFromPreciseMode = null) {
         }, 600);
     }, 100); // Reduced delay for faster response
   } else {
+    sound.wrong();
+
     // Show error feedback (red boxes)
     drawnBoxes.forEach((box) => box.classList.add("feedback-incorrect"));
 
@@ -1321,6 +1337,8 @@ function validateMiniGameAnswer(boxesFromPreciseMode = null) {
 // Fill drawn boxes with marbles and validate
 function fillDrawnBoxes(boxes, isCorrect) {
   if (isCorrect) {
+    sound.correct();
+
     // Show success feedback (green boxes with ghost marbles still visible)
     boxes.forEach((box) => box.classList.add("feedback-correct"));
 
@@ -1427,6 +1445,8 @@ function fillDrawnBoxes(boxes, isCorrect) {
       }
     }, totalDelay); // Wait for all marbles to be placed
   } else {
+    sound.wrong();
+
     // Show error feedback
     boxes.forEach((box) => box.classList.add("feedback-incorrect"));
 
@@ -1714,6 +1734,8 @@ function updateModeUI() {
 function showGameOver() {
   const modal = document.getElementById("game-over-modal");
   if (!modal) return;
+
+  sound.gameOver();
 
   // Update high scores
   const { highScores, newRecord } = updateHighScores({

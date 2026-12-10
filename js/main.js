@@ -5,6 +5,7 @@ import {
   startChallenge,
 } from "./modes.js";
 import { GAME_CONFIG } from "./config.js";
+import { sound } from "./sound.js";
 
 // Game state
 const gameState = {
@@ -390,6 +391,21 @@ document.addEventListener("DOMContentLoaded", () => {
   initGame();
   setupChallengeHandlers();
   setupChallengeHandlersPrecise();
+
+  // Setup sound toggle
+  const soundBtn = document.getElementById("sound-btn");
+  if (soundBtn) {
+    const updateSoundBtn = () => {
+      const on = sound.isEnabled();
+      soundBtn.textContent = on ? "🔊" : "🔇";
+      soundBtn.setAttribute("aria-pressed", String(on));
+    };
+    updateSoundBtn();
+    soundBtn.addEventListener("click", () => {
+      sound.setEnabled(!sound.isEnabled());
+      updateSoundBtn();
+    });
+  }
 
   // Setup reset button
   const resetBtn = document.getElementById("reset-btn");

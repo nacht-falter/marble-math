@@ -1,0 +1,130 @@
+// Sound effects, synthesised with the Web Audio API (no audio files)
+
+const STORAGE_KEY = "marblemath_sound";
+const MASTER_VOLUME = 0.35;
+
+// Marble pops rise through a major pentatonic scale across one row of ten,
+// so counting up to ten is audible
+const POP_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
+
+let ctx = null;
+let master = null;
+let enabled = localStorage.getItem(STORAGE_KEY) !== "off";
+
+function getContext() {
+  if (!ctx) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    ctx = new AudioCtx();
+    master = ctx.createGain();
+    master.gain.value = MASTER_VOLUME;
+    master.connect(ctx.destination);
+  }
+  return ctx;
+}
+
+// Browsers only allow audio after a user gesture: create or resume the
+// context on every tap/click/key (cheap, and covers mobile re-suspending it)
+function unlock() {
+  if (!enabled) return;
+  const c = getContext();
+  if (c && c.state === "suspended") c.resume();
+}
+["pointerdown", "touchstart", "keydown"].forEach((type) =>
+  document.addEventListener(type, unlock, { capture: true, passive: true }),
+);
+
+// Play one note. `delay` and `duration` in seconds.
+function tone(freq, { delay = 0, duration = 0.15, type = "sine", volume = 0.5, slideTo = null } = {}) {
+  if (!enabled) return;
+  const c = getContext();
+  if (!c || c.state !== "running") return;
+
+  const start = c.currentTime + delay;
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
+
+  // Quick attack, exponential decay: soft, bell-like, no clicks
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+  osc.connect(gain);
+  gain.connect(master);
+  osc.start(start);
+  osc.stop(start + duration + 0.02);
+}
+
+function arpeggio(freqs, { step = 0.08, duration = 0.3, type = "triangle", volume = 0.4 } = {}) {
+  freqs.forEach((f, i) => tone(f, { delay: i * step, duration, type, volume }));
+}
+
+const sound = {
+  // A marble lands; `position` is 0-9 within the current ten
+  marble(position) {
+    tone(POP_SCALE[position % 10], { duration: 0.07, volume: 0.25 });
+  },
+
+  // A row of ten is complete
+  ten() {
+    tone(1046.5, { duration: 0.35, type: "triangle", volume: 0.35 });
+    tone(1318.51, { delay: 0.05, duration: 0.4, type: "triangle", volume: 0.3 });
+  },
+
+  // Ten rows collapse into a hundred
+  hundred() {
+    arpeggio([523.25, 659.25, 783.99, 1046.5], { step: 0.07, duration: 0.4 });
+  },
+
+  // Ten hundreds collapse into a thousand
+  thousand() {
+    arpeggio([523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98], { step: 0.08, duration: 0.5 });
+    [523.25, 659.25, 783.99].forEach((f) =>
+      tone(f, { delay: 0.5, duration: 1.0, type: "triangle", volume: 0.2 }),
+    );
+  },
+
+  correct() {
+    tone(659.25, { duration: 0.12, volume: 0.35 });
+    tone(880.0, { delay: 0.1, duration: 0.2, volume: 0.35 });
+  },
+
+  // Gentle, not harsh: a soft low "bonk"
+  wrong() {
+    tone(220, { duration: 0.28, type: "triangle", volume: 0.45, slideTo: 150 });
+  },
+
+  levelUp() {
+    arpeggio([523.25, 659.25, 783.99, 1046.5, 1318.51], { step: 0.09, duration: 0.35, volume: 0.35 });
+  },
+
+  // A mini-game pops up: quick sparkle
+  miniGame() {
+    [1318.51, 1567.98, 1760.0, 2093.0].forEach((f, i) =>
+      tone(f, { delay: i * 0.05, duration: 0.15, volume: 0.2 }),
+    );
+  },
+
+  // Starts after a pause so it doesn't overlap the "wrong" sound that precedes it
+  gameOver() {
+    [783.99, 659.25, 523.25, 392.0].forEach((f, i) =>
+      tone(f, { delay: 0.4 + i * 0.18, duration: 0.45, volume: 0.35 }),
+    );
+  },
+
+  isEnabled() {
+    return enabled;
+  },
+
+  setEnabled(value) {
+    enabled = value;
+    localStorage.setItem(STORAGE_KEY, value ? "on" : "off");
+    if (value) unlock();
+  },
+};
+
+export { sound };

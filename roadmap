@@ -51,7 +51,7 @@
 ## Future Enhancements
 
 ### High Priority
-- [ ] Add sound effects (marble placement, collapses, correct/incorrect answers, level-ups)
+- [x] Add sound effects (marble placement, collapses, correct/incorrect answers, level-ups)
 - [x] Add high score tracking using localStorage
 - [ ] Add visual feedback effects (floating point numbers, sparkle effects, glow effects for achievements)
 - [x] Add social links for result sharing

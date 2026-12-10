@@ -492,6 +492,13 @@ body {
   white-space: nowrap;
 }
 
+/* Icon-only sound toggle: square, emoji a bit larger */
+.controls .sound-btn {
+  width: 44px;
+  padding: 0;
+  font-size: 20px;
+}
+
 /* Instructions modal - specific overrides */
 .instructions-modal-content {
   max-width: 600px;
