@@ -54,11 +54,13 @@ function createRow(startValue) {
 function addRow(animate = true) {
   const gridContainer = document.getElementById("grid-container");
 
-  // Calculate the starting value based on the last regular row
-  // Find the last non-collapsed row and add 10 to its startValue
+  // Continue from the last regular row; if a collapse left none, start
+  // after the marbles held in the hundred and thousand bars
   const regularRows = gameState.rows.filter((row) => !row.isCollapsed);
   const lastRegularRow = regularRows[regularRows.length - 1];
-  const startValue = lastRegularRow ? lastRegularRow.startValue + 10 : 0;
+  const startValue = lastRegularRow
+    ? lastRegularRow.startValue + 10
+    : gameState.rows.reduce((sum, row) => sum + row.marbleCount, 0);
 
   const rowData = createRow(startValue);
 
