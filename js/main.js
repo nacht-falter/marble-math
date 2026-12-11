@@ -421,10 +421,33 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Setup reset button
+  // Setup new-game button. A game only reaches the high scores at game over,
+  // so starting over throws it away: ask first once there's progress to lose.
   const resetBtn = document.getElementById("reset-btn");
-  if (resetBtn) {
+  const newGameModal = document.getElementById("new-game-modal");
+  if (resetBtn && newGameModal) {
+    const closeNewGameModal = () => {
+      newGameModal.style.display = "none";
+      document.removeEventListener("keydown", onNewGameKey);
+    };
+    const onNewGameKey = (e) => {
+      if (e.key === "Escape") closeNewGameModal();
+    };
+
     resetBtn.addEventListener("click", () => {
+      if (gameState.totalMarbles < GAME_CONFIG.CONFIRM_NEW_GAME_FROM_MARBLES) {
+        initGame();
+        return;
+      }
+      newGameModal.style.display = "flex";
+      document.addEventListener("keydown", onNewGameKey);
+      document.getElementById("new-game-cancel-btn").focus();
+    });
+
+    document.getElementById("new-game-cancel-btn").addEventListener("click", closeNewGameModal);
+    newGameModal.querySelector(".modal-background").addEventListener("click", closeNewGameModal);
+    document.getElementById("new-game-confirm-btn").addEventListener("click", () => {
+      closeNewGameModal();
       initGame();
     });
   }

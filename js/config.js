@@ -13,4 +13,8 @@ export const GAME_CONFIG = {
   },
 
   WARM_UP_UNTIL_LEVEL: 2, // Mistakes don't cost hearts below this level
+
+  // The new-game button asks first once a game has this many marbles; with
+  // fewer, there's little to lose and the question would only be in the way
+  CONFIRM_NEW_GAME_FROM_MARBLES: 20,
 };
