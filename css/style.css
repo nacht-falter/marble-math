@@ -554,16 +554,15 @@ body {
   margin-bottom: 18px;
 }
 
+/* Round icon buttons: new game, how to play, sound, theme.
+   Static icons are in index.html; the toggles draw theirs (js/main.js, js/theme.js). */
 .controls button {
+  width: 44px;
   height: 44px;
-  padding: 0 18px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
   background: var(--surface);
   color: var(--blue-text-medium);
   border: 2px solid var(--hollow-border);
@@ -581,13 +580,7 @@ body {
   transform: translateY(1px);
 }
 
-/* Icon-only toggles (sound, theme): round, with drawn icons (js/main.js, js/theme.js) */
-.controls .icon-btn {
-  width: 44px;
-  padding: 0;
-}
-
-.controls .icon-btn svg {
+.controls button svg {
   display: block;
 }
 
